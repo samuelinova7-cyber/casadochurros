@@ -1,0 +1,6 @@
+{
+  "name": "Casa dos Churros",
+  "description": "Doces & Churros Artesanais no Alto Boqueirão, Curitiba. Crocantes por fora, macios por dentro! Cardápio digital com churros gourmet, tradicionais, pastéis e salgados.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
