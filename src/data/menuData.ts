@@ -51,16 +51,16 @@ export const STORE_INFO = {
   whatsappNumber: '5541984285246',
   whatsappUrl:
     'https://wa.me/5541984285246?text=Ol%C3%A1!%20Vim%20pelo%20card%C3%A1pio%20digital%20da%20Casa%20dos%20Churros%20e%20gostaria%20de%20fazer%20um%20pedido.',
-  ifoodUrl: 'https://www.ifood.com.br/busca?q=Casa%20dos%20Churros%20Curitiba',
-  ninetyNineFoodUrl: 'https://99app.com/99food/',
+  ifoodUrl:
+    'https://www.ifood.com.br/delivery/curitiba-pr/casa-dos-churros-e-pasteis-alto-boqueirao/c305eddc-2f4f-4de5-94f2-94463a9c3f51?UTM_Medium=share',
+  ninetyNineFoodUrl: 'https://oia.99app.com/dlp9/baAGEH?share_media=system',
   instaDeliveryUrl: 'https://instadelivery.com.br/',
   instagramMainHandle: '@casadoschurros.ctb',
   instagramSecondaryHandle: '@thechurros.oficial',
   instagramUrl: 'https://www.instagram.com/casadoschurros.ctb/',
   googleMapsUrl:
     'https://www.google.com/maps/dir/?api=1&destination=R.+Francisco+Derosso,+5865+-+Alto+Boqueir%C3%A3o,+Curitiba+-+PR,+81770-263',
-  googleReviewsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Casa+dos+Churros+R.+Francisco+Derosso+5865+Curitiba',
+  googleReviewsUrl: 'https://g.page/r/CYiqxkEUAGQrEAE/review',
   googleRating: '4,4',
 };
 
