@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { MessageCircle, ShoppingBag } from 'lucide-react';
+import { MessageCircle, ShoppingBag, Volume2, VolumeX } from 'lucide-react';
 import { ASSETS, STORE_INFO, formatBRL } from '../data/menuData';
+import { getGameSoundMuted, playGameCoin, playGameToggle, setGameSoundMuted } from '../utils/gameSfx';
 
 interface NavbarAndFloatingProps {
   cartCount: number;
@@ -8,22 +9,38 @@ interface NavbarAndFloatingProps {
   onOpenCart: () => void;
 }
 
+const TICKER_TEXT =
+  'Seg, Ter e Qui 11h30–23h · Sáb e Dom 11h30–00h · R. Francisco Derosso, 5865 – Alto Boqueirão · WhatsApp (41) 98428-5246 · Crocantes por fora, macios por dentro! · Cookie Tone sob encomenda (unidades limitadas)';
+
 export const NavbarAndFloating: React.FC<NavbarAndFloatingProps> = ({
   cartCount,
   cartTotal,
   onOpenCart,
 }) => {
   const [headerLogoError, setHeaderLogoError] = useState(false);
+  const [soundMuted, setSoundMutedState] = useState(() => getGameSoundMuted());
+
+  const handleToggleSound = () => {
+    const next = !soundMuted;
+    setGameSoundMuted(next);
+    setSoundMutedState(next);
+    if (!next) {
+      playGameToggle(true);
+    }
+  };
 
   return (
     <>
       <header className="sticky top-0 z-40 w-full border-b border-pink-200/15 bg-[#2A0927]/90 backdrop-blur-xl">
-        {/* Faixa Informativa no Cabeçalho */}
-        <div className="border-b border-pink-200/10 bg-gradient-to-r from-[#3E1D12]/90 via-[#E91E63]/25 to-[#3E1D12]/90 px-4 py-1 text-center text-[11px] font-medium text-pink-50/95 sm:text-xs">
-          <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 overflow-hidden whitespace-nowrap">
-            <span className="truncate">
-              Seg, Ter e Qui 11h30–23h · Sáb e Dom 11h30–00h · R. Francisco Derosso, 5865 · WhatsApp{' '}
-              {STORE_INFO.phoneDisplay}
+        {/* Faixa Informativa Correndo no Topo */}
+        <div className="overflow-hidden border-b border-pink-200/15 bg-gradient-to-r from-[#3E1D12]/95 via-[#E91E63]/30 to-[#3E1D12]/95 py-1.5 text-[11px] font-semibold text-pink-50 sm:text-xs">
+          <div className="animate-top-ticker">
+            <span className="px-6 whitespace-nowrap">{TICKER_TEXT}</span>
+            <span className="px-6 whitespace-nowrap" aria-hidden="true">
+              {TICKER_TEXT}
+            </span>
+            <span className="px-6 whitespace-nowrap" aria-hidden="true">
+              {TICKER_TEXT}
             </span>
           </div>
         </div>
@@ -50,6 +67,12 @@ export const NavbarAndFloating: React.FC<NavbarAndFloatingProps> = ({
             className="hidden md:flex items-center gap-6 text-sm font-medium text-pink-100/85"
           >
             <a
+              href="#cookie-tone"
+              className="whitespace-nowrap shrink-0 hover:text-amber-300 transition-colors"
+            >
+              Cookie Tone
+            </a>
+            <a
               href="#cardapio"
               className="whitespace-nowrap shrink-0 hover:text-amber-300 transition-colors"
             >
@@ -68,12 +91,6 @@ export const NavbarAndFloating: React.FC<NavbarAndFloatingProps> = ({
               Avaliações
             </a>
             <a
-              href="#duvidas"
-              className="whitespace-nowrap shrink-0 hover:text-amber-300 transition-colors"
-            >
-              Dúvidas
-            </a>
-            <a
               href="#localizacao"
               className="whitespace-nowrap shrink-0 hover:text-amber-300 transition-colors"
             >
@@ -86,6 +103,7 @@ export const NavbarAndFloating: React.FC<NavbarAndFloatingProps> = ({
               href={STORE_INFO.ifoodUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => playGameCoin()}
               className="ifood-glow-btn animate-ifood-pulse inline-flex items-center justify-center rounded-xl px-3.5 py-2 text-xs font-extrabold tracking-wide text-white whitespace-nowrap shrink-0 transition-transform duration-150 hover:-translate-y-0.5 sm:px-5 sm:py-2.5 sm:text-sm"
             >
               PEDIR AGORA NO iFOOD
@@ -94,8 +112,22 @@ export const NavbarAndFloating: React.FC<NavbarAndFloatingProps> = ({
         </div>
       </header>
 
-      {/* Balão Flutuante de WhatsApp no Canto Inferior Direito */}
-      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2.5">
+      {/* Balão Flutuante de WhatsApp + Controle de Som Mini-Game no Canto Inferior Direito */}
+      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={handleToggleSound}
+          aria-label={soundMuted ? 'Ativar sons do site' : 'Silenciar sons do site'}
+          title={soundMuted ? 'Ativar sons' : 'Silenciar sons'}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-pink-300/35 bg-[#2A0927]/90 text-amber-300 shadow-[0_8px_22px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-transform duration-150 hover:scale-105"
+        >
+          {soundMuted ? (
+            <VolumeX className="h-4 w-4 text-pink-200/70" aria-hidden="true" />
+          ) : (
+            <Volume2 className="h-4 w-4 text-amber-300" aria-hidden="true" />
+          )}
+        </button>
+
         <a
           href={STORE_INFO.whatsappUrl}
           target="_blank"
@@ -118,7 +150,10 @@ export const NavbarAndFloating: React.FC<NavbarAndFloatingProps> = ({
         <div className="fixed bottom-4 left-4 z-40">
           <button
             type="button"
-            onClick={onOpenCart}
+            onClick={() => {
+              playGameToggle(true);
+              onOpenCart();
+            }}
             className="glass-panel-glow flex items-center gap-2.5 rounded-full px-4 py-2.5 text-xs font-semibold text-pink-50 transition-transform duration-150 hover:-translate-y-0.5 sm:text-sm"
           >
             <ShoppingBag className="h-4 w-4 text-amber-300 shrink-0" aria-hidden="true" />

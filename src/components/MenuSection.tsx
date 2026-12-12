@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, CupSoda, Plus, Sparkles, UtensilsCrossed } from 'lucide-react';
+import { Check, ChevronDown, CupSoda, Plus, UtensilsCrossed } from 'lucide-react';
 import {
   ASSETS,
   BEBIDAS_ITEMS,
@@ -17,6 +17,8 @@ import {
   formatBRL,
 } from '../data/menuData';
 import type { MenuFilterCategory } from './HeroSection';
+import { CookieBannerCarousel } from './CookieBannerCarousel';
+import { playGameCoin, playGamePowerUp, playGameToggle } from '../utils/gameSfx';
 
 export interface CartAddPayload {
   id: string;
@@ -26,8 +28,8 @@ export interface CartAddPayload {
 }
 
 interface MenuSectionProps {
-  activeCategory: MenuFilterCategory;
-  onSelectCategory: (category: MenuFilterCategory) => void;
+  activeCategory: MenuFilterCategory | null;
+  onSelectCategory: (category: MenuFilterCategory | null) => void;
   onAddToCart: (item: CartAddPayload) => void;
 }
 
@@ -42,35 +44,8 @@ const SECTION_BUTTONS: {
   { id: 'tradicional', emoji: '🥖', label: 'Tradicional & Extras', subtitle: 'Clássicos + Potinhos 30g' },
   { id: 'salgados', emoji: '🥟', label: 'Salgados & Pastéis', subtitle: '9 sabores + Porções' },
   { id: 'bebidas', emoji: '🥤', label: 'Bebidas', subtitle: 'Refrigerantes, Sucos & Água' },
-  { id: 'all', emoji: '📋', label: 'Ver Tudo', subtitle: 'Todas as seções abertas' },
+  { id: 'all', emoji: '📋', label: 'Ver Tudo', subtitle: 'Abrir todas as listas' },
 ];
-
-const FoodImageWithFallback: React.FC<{
-  src?: string;
-  alt: string;
-  className?: string;
-}> = ({ src, alt, className = '' }) => {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) {
-    return (
-      <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#3E1D12] via-[#3B1136] to-[#2A0927] p-4 text-center ${className}`}
-      >
-        <Sparkles className="mb-2 h-6 w-6 text-amber-300" aria-hidden="true" />
-        <span className="text-xs font-medium text-pink-100/80">{alt}</span>
-      </div>
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={`object-cover ${className}`}
-    />
-  );
-};
 
 export const MenuSection: React.FC<MenuSectionProps> = ({
   activeCategory,
@@ -112,12 +87,23 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
     );
   };
 
-  const triggerAddedFeedback = (id: string, payload: CartAddPayload) => {
+  const triggerAddedFeedback = (id: string, payload: CartAddPayload, isPowerUp = false) => {
+    if (isPowerUp) {
+      playGamePowerUp();
+    } else {
+      playGameCoin();
+    }
     onAddToCart(payload);
     setRecentlyAddedId(id);
     window.setTimeout(() => {
       setRecentlyAddedId((cur) => (cur === id ? null : cur));
     }, 1200);
+  };
+
+  const handleToggleSection = (category: MenuFilterCategory) => {
+    const isClosing = activeCategory === category;
+    playGameToggle(!isClosing);
+    onSelectCategory(isClosing ? null : category);
   };
 
   const handleAddBandeja = (item: MenuItem) => {
@@ -140,12 +126,16 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
       `Confeito simples: ${selectedSimple.name}`,
       ...(specialNames.length > 0 ? [`Adicionais: ${specialNames.join(', ')}`] : []),
     ];
-    triggerAddedFeedback('custom-gourmet', {
-      id: `gourmet-${selectedFlavor.id}-${selectedSimple.id}-${selectedSpecialIds.sort().join(',')}`,
-      name: 'Churro Gourmet Personalizado',
-      unitPrice: gourmetTotal,
-      details: detailsParts.join(' · '),
-    });
+    triggerAddedFeedback(
+      'custom-gourmet',
+      {
+        id: `gourmet-${selectedFlavor.id}-${selectedSimple.id}-${selectedSpecialIds.sort().join(',')}`,
+        name: 'Churro Gourmet Personalizado',
+        unitPrice: gourmetTotal,
+        details: detailsParts.join(' · '),
+      },
+      true
+    );
   };
 
   const showBlock = (cat: MenuFilterCategory) =>
@@ -186,17 +176,32 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
               Cardápio Digital Completo
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-pink-100/85 sm:text-base">
-              Toque em qualquer seção abaixo para abrir as opções e valores. Você pode montar seu pedido e enviar direto para nosso WhatsApp ou pedir pelo iFood.
+              Aperte qualquer botão de categoria abaixo para abrir a lista completa com descrições e preços, montar seu pedido para o WhatsApp ou pedir pelo iFood.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Botões de Seções do Cardápio com Emojis */}
-      <div id="cardapio-opcoes" className="mb-10 scroll-mt-24">
-        <p className="mb-3 text-xs font-bold tracking-wider text-pink-200/80 uppercase">
-          Escolha uma categoria para ver as opções:
-        </p>
+      {/* Bloco de Carrossel Alternante com Efeito de Brilho Acima do Cardápio */}
+      <CookieBannerCarousel />
+
+      {/* Botões de Seções do Cardápio com Emojis (Cardápio inicia fechado) */}
+      <div id="cardapio-opcoes" className="mb-8 scroll-mt-24">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold tracking-wider text-pink-200/85 uppercase">
+            Toque em uma categoria para abrir ou fechar as opções:
+          </p>
+          {activeCategory !== null && (
+            <button
+              type="button"
+              onClick={() => handleToggleSection(activeCategory)}
+              className="text-xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-4"
+            >
+              Fechar cardápio
+            </button>
+          )}
+        </div>
+
         <div
           role="tablist"
           aria-label="Seções do cardápio"
@@ -210,16 +215,24 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => onSelectCategory(btn.id)}
+                onClick={() => handleToggleSection(btn.id)}
                 className={`group flex flex-col items-start justify-between rounded-2xl border p-3.5 text-left transition-all duration-150 ${
                   active
                     ? 'border-pink-400 bg-gradient-to-br from-[#E91E63]/35 via-[#FF2E7E]/25 to-[#D48837]/25 text-white shadow-[0_0_24px_rgba(233,30,99,0.4)] -translate-y-0.5'
                     : 'glass-panel text-pink-100/85 hover:border-pink-300/45 hover:text-white hover:-translate-y-0.5'
                 }`}
               >
-                <span className="text-2xl leading-none" aria-hidden="true">
-                  {btn.emoji}
-                </span>
+                <div className="flex w-full items-center justify-between">
+                  <span className="text-2xl leading-none" aria-hidden="true">
+                    {btn.emoji}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-amber-300 transition-transform duration-200 ${
+                      active ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </div>
                 <div className="mt-2.5 w-full">
                   <span className="font-display block text-sm font-bold text-white leading-tight">
                     {btn.label}
@@ -234,165 +247,157 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
         </div>
       </div>
 
-      {/* Opções da Seção Selecionada */}
-      <div className="space-y-14">
-        {/* BLOCO 1: Destaques & Especiais da Casa */}
-        {showBlock('especiais') && (
-          <div id="destaques">
-            <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b border-pink-200/15 pb-3">
-              <div>
-                <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">
-                  ✨ Destaques &amp; Especiais da Casa
-                </h3>
-                <p className="mt-1 text-sm text-pink-100/75">
-                  Criações autorais, copos recheados e bandejas perfeitas para compartilhar ou presentear.
-                </p>
+      {/* Estado Fechado por Padrão */}
+      {activeCategory === null ? (
+        <div className="glass-panel rounded-2xl px-5 py-6 text-center">
+          <p className="font-display text-base font-bold text-white sm:text-lg">
+            Cardápio pronto para explorar
+          </p>
+          <p className="mt-1 text-xs text-pink-100/75 sm:text-sm">
+            Selecione qualquer botão acima para visualizar a lista de sabores e preços.
+          </p>
+        </div>
+      ) : (
+        /* Opções em Lista Sem Imagem, Apenas Mostrando o Preço */
+        <div className="space-y-10">
+          {/* BLOCO 1: Destaques & Especiais da Casa */}
+          {showBlock('especiais') && (
+            <div id="destaques" className="glass-panel-glow rounded-3xl p-5 sm:p-8">
+              <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-pink-200/15 pb-3">
+                <div>
+                  <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">
+                    ✨ Destaques &amp; Especiais da Casa
+                  </h3>
+                  <p className="mt-1 text-xs text-pink-100/75 sm:text-sm">
+                    Criações autorais, copos recheados e bandejas para compartilhar ou presentear.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold tracking-wider text-amber-300 uppercase">
+                  Lista de preços
+                </span>
               </div>
-              <span className="text-xs font-semibold tracking-wider text-amber-300 uppercase">
-                5 opções exclusivas
-              </span>
-            </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {ESPECIAIS_ITEMS.map((item) => {
-                const hasFlavors = Boolean(item.flavors && item.flavors.length > 0);
-                const selectedFlavorExtra =
-                  hasFlavors
-                    ? item.flavors!.find((f) => f.name === bandejaFlavor)?.extraPrice ?? 0
-                    : 0;
-                const displayPrice = hasFlavors ? item.price + selectedFlavorExtra : item.price;
-                const isAdded = recentlyAddedId === item.id;
+              <ul className="divide-y divide-pink-200/12">
+                {ESPECIAIS_ITEMS.map((item) => {
+                  const hasFlavors = Boolean(item.flavors && item.flavors.length > 0);
+                  const selectedFlavorExtra =
+                    hasFlavors
+                      ? item.flavors!.find((f) => f.name === bandejaFlavor)?.extraPrice ?? 0
+                      : 0;
+                  const displayPrice = hasFlavors ? item.price + selectedFlavorExtra : item.price;
+                  const isAdded = recentlyAddedId === item.id;
 
-                return (
-                  <article
-                    key={item.id}
-                    className="glass-panel-glow group flex flex-col overflow-hidden rounded-2xl transition-transform duration-200 hover:-translate-y-1"
-                  >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#2A0927]">
-                      <FoodImageWithFallback
-                        src={item.image}
-                        alt={item.name}
-                        className="h-full w-full transition-transform duration-300 group-hover:scale-105"
-                      />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2A0927]/85 via-transparent to-transparent" />
-                      <span className="price-badge absolute right-3 bottom-3 rounded-xl px-3 py-1 text-sm font-extrabold">
-                        {hasFlavors && selectedFlavorExtra === 0
-                          ? `A partir de ${formatBRL(displayPrice)}`
-                          : formatBRL(displayPrice)}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-1 flex-col p-5">
-                      {item.highlightTag && (
-                        <p className="mb-1 text-xs font-bold tracking-wider text-pink-400 uppercase">
-                          {item.highlightTag}
-                        </p>
-                      )}
-                      <h4 className="font-display text-lg font-bold text-white">{item.name}</h4>
-                      <p className="mt-2 flex-1 text-sm leading-relaxed text-pink-100/80">
-                        {item.description}
-                      </p>
-
-                      {hasFlavors && item.flavors && (
-                        <div className="mt-4">
-                          <label
-                            htmlFor={`flavor-${item.id}`}
-                            className="mb-1.5 block text-xs font-semibold text-amber-200"
-                          >
-                            Escolha o recheio (60g):
-                          </label>
-                          <select
-                            id={`flavor-${item.id}`}
-                            value={bandejaFlavor}
-                            onChange={(e) => setBandejaFlavor(e.target.value)}
-                            className="w-full rounded-xl border border-pink-200/25 bg-[#2A0927]/90 px-3 py-2 text-xs font-medium text-white focus:border-pink-400 focus:outline-none"
-                          >
-                            {item.flavors.map((flav) => (
-                              <option key={flav.name} value={flav.name}>
-                                {flav.name}
-                                {flav.extraPrice > 0 ? ` (+${formatBRL(flav.extraPrice)})` : ' (Incluso)'}
-                              </option>
-                            ))}
-                          </select>
+                  return (
+                    <li
+                      key={item.id}
+                      className="flex flex-col justify-between gap-4 py-4 first:pt-1 last:pb-1 sm:flex-row sm:items-center"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-baseline gap-2">
+                          <h4 className="font-display text-base font-bold text-white sm:text-lg">
+                            {item.name}
+                          </h4>
+                          {item.highlightTag && (
+                            <span className="text-[11px] font-extrabold tracking-wider text-pink-400 uppercase">
+                              · {item.highlightTag}
+                            </span>
+                          )}
                         </div>
-                      )}
+                        <p className="mt-1 text-xs leading-relaxed text-pink-100/80 sm:text-sm">
+                          {item.description}
+                        </p>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          hasFlavors
-                            ? handleAddBandeja(item)
-                            : triggerAddedFeedback(item.id, {
-                                id: item.id,
-                                name: item.name,
-                                unitPrice: item.price,
-                              })
-                        }
-                        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-pink-300/35 bg-white/10 px-4 py-2.5 text-xs font-bold text-white transition-all duration-150 hover:bg-gradient-to-r hover:from-[#E91E63] hover:to-[#FF2E7E] hover:border-transparent whitespace-nowrap"
-                      >
-                        {isAdded ? (
-                          <>
-                            <Check className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                            Adicionado ao Pedido
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                            Adicionar ao Pedido
-                          </>
+                        {hasFlavors && item.flavors && (
+                          <div className="mt-3 max-w-xs">
+                            <label
+                              htmlFor={`flavor-${item.id}`}
+                              className="mb-1 block text-xs font-semibold text-amber-200"
+                            >
+                              Escolha o recheio (60g):
+                            </label>
+                            <select
+                              id={`flavor-${item.id}`}
+                              value={bandejaFlavor}
+                              onChange={(e) => setBandejaFlavor(e.target.value)}
+                              className="w-full rounded-xl border border-pink-200/25 bg-[#2A0927]/90 px-3 py-2 text-xs font-medium text-white focus:border-pink-400 focus:outline-none"
+                            >
+                              {item.flavors.map((flav) => (
+                                <option key={flav.name} value={flav.name}>
+                                  {flav.name}
+                                  {flav.extraPrice > 0 ? ` (+${formatBRL(flav.extraPrice)})` : ' (Incluso)'}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                         )}
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        )}
+                      </div>
 
-        {/* BLOCO 2: Churro Gourmet (MAIS PEDIDO - Monte o Seu) */}
-        {showBlock('gourmet') && (
-          <div className="glass-panel-glow overflow-hidden rounded-3xl p-5 sm:p-8">
-            <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
-              <div className="flex flex-col justify-between lg:col-span-5">
+                      <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
+                        <span className="price-badge rounded-xl px-3.5 py-1.5 text-sm font-extrabold whitespace-nowrap">
+                          {hasFlavors && selectedFlavorExtra === 0
+                            ? `A partir de ${formatBRL(displayPrice)}`
+                            : formatBRL(displayPrice)}
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            hasFlavors
+                              ? handleAddBandeja(item)
+                              : triggerAddedFeedback(item.id, {
+                                  id: item.id,
+                                  name: item.name,
+                                  unitPrice: item.price,
+                                })
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-pink-300/35 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-gradient-to-r hover:from-[#E91E63] hover:to-[#FF2E7E] hover:border-transparent whitespace-nowrap"
+                        >
+                          {isAdded ? (
+                            <>
+                              <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                              Adicionado
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                              Adicionar
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {/* BLOCO 2: Churro Gourmet (Lista & Montagem Sem Imagem) */}
+          {showBlock('gourmet') && (
+            <div className="glass-panel-glow rounded-3xl p-5 sm:p-8">
+              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b border-pink-200/15 pb-4">
                 <div>
                   <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
                     MAIS PEDIDO · A partir de {formatBRL(GOURMET_BASE_PRICE)}
                   </p>
-                  <h3 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
+                  <h3 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
                     🍫 Churro Gourmet Personalizado
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-pink-100/85">
-                    Churro artesanal com recheio caprichado, cobertura especial e confeitos à sua escolha.
-                    Monte a sua combinação ao lado e veja o valor na hora.
+                  <p className="mt-1 text-xs text-pink-100/80 sm:text-sm">
+                    Monte sua combinação escolhendo o sabor do recheio, o confeito incluso e os adicionais.
                   </p>
                 </div>
-
-                <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-pink-200/20">
-                  <FoodImageWithFallback
-                    src={ASSETS.gourmetTradicional}
-                    alt="Churro Gourmet Artesanal com confeitos especiais"
-                    className="h-full w-full"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2A0927]/80 via-transparent to-transparent" />
-                  <div className="absolute right-3 bottom-3 left-3 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-pink-50">
-                      Total da sua montagem
-                    </span>
-                    <span className="price-badge rounded-xl px-3.5 py-1.5 text-base font-extrabold">
-                      {formatBRL(gourmetTotal)}
-                    </span>
-                  </div>
-                </div>
+                <span className="price-badge rounded-xl px-4 py-1.5 text-base font-extrabold whitespace-nowrap">
+                  {formatBRL(gourmetTotal)}
+                </span>
               </div>
 
-              {/* Configurador Interativo */}
-              <div className="flex flex-col justify-between space-y-6 lg:col-span-7">
+              <div className="space-y-6">
                 <div>
                   <h4 className="text-sm font-bold text-white">
-                    1. Escolha o sabor do recheio e cobertura
+                    1. Sabores de recheio e cobertura
                   </h4>
-                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {GOURMET_FLAVORS.map((flavor) => {
                       const active = selectedFlavorId === flavor.id;
                       return (
@@ -445,7 +450,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   <h4 className="text-sm font-bold text-white">
                     3. Confeitos Especiais <span className="font-normal text-pink-200/75">(Adicionais opcionais)</span>
                   </h4>
-                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     {GOURMET_SPECIAL_TOPPINGS.map((spec) => {
                       const active = selectedSpecialIds.includes(spec.id);
                       return (
@@ -459,8 +464,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                               : 'border-pink-200/15 bg-white/5 text-pink-100/80 hover:bg-white/10'
                           }`}
                         >
-                          <span>{spec.name}</span>
-                          <span className="tabular-nums text-amber-300">+{formatBRL(spec.extraPrice)}</span>
+                          <span className="truncate pr-2">{spec.name}</span>
+                          <span className="tabular-nums shrink-0 text-amber-300">+{formatBRL(spec.extraPrice)}</span>
                         </button>
                       );
                     })}
@@ -494,87 +499,38 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* BLOCO 3: Churro Tradicional & Recheios Extras */}
-        {showBlock('tradicional') && (
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <div className="glass-panel rounded-3xl p-6 lg:col-span-6">
-              <div className="mb-5 flex items-baseline justify-between gap-2 border-b border-pink-200/15 pb-3">
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-white">🥖 Churro Tradicional</h3>
-                  <p className="mt-1 text-xs text-pink-100/75 sm:text-sm">
-                    Recheado por dentro, sequinho por fora e macio por dentro.
-                  </p>
+          {/* BLOCO 3: Churro Tradicional & Recheios Extras */}
+          {showBlock('tradicional') && (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="glass-panel rounded-3xl p-6 lg:col-span-6">
+                <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-pink-200/15 pb-3">
+                  <div>
+                    <h3 className="font-display text-2xl font-bold text-white">🥖 Churro Tradicional</h3>
+                    <p className="mt-1 text-xs text-pink-100/75 sm:text-sm">
+                      Recheado por dentro, sequinho por fora e macio por dentro.
+                    </p>
+                  </div>
+                  <span className="price-badge rounded-xl px-3 py-1 text-sm font-extrabold whitespace-nowrap">
+                    R$ 9,50 cada
+                  </span>
                 </div>
-                <span className="price-badge rounded-xl px-3 py-1 text-sm font-extrabold whitespace-nowrap">
-                  R$ 9,50 cada
-                </span>
-              </div>
 
-              <div className="space-y-3">
-                {TRADICIONAL_ITEMS.map((item) => {
-                  const isAdded = recentlyAddedId === item.id;
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between gap-4 rounded-2xl border border-pink-200/12 bg-white/5 p-4 transition-colors hover:bg-white/10"
-                    >
-                      <div className="min-w-0">
-                        <h4 className="font-display text-base font-bold text-white">{item.name}</h4>
-                        <p className="mt-1 text-xs leading-relaxed text-pink-100/75 sm:text-sm">
-                          {item.description}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          triggerAddedFeedback(item.id, {
-                            id: item.id,
-                            name: item.name,
-                            unitPrice: item.price,
-                          })
-                        }
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-300/45 bg-amber-400/15 px-3.5 py-2 text-xs font-bold text-amber-200 transition-colors hover:bg-amber-400 hover:text-[#2A0927] whitespace-nowrap"
+                <ul className="divide-y divide-pink-200/12">
+                  {TRADICIONAL_ITEMS.map((item) => {
+                    const isAdded = recentlyAddedId === item.id;
+                    return (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-4 py-3.5 first:pt-1 last:pb-1"
                       >
-                        {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                        {isAdded ? 'Adicionado' : formatBRL(item.price)}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="glass-panel rounded-3xl p-6 lg:col-span-6">
-              <div className="mb-5 flex items-baseline justify-between gap-2 border-b border-pink-200/15 pb-3">
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-white">
-                    🍯 Recheios Extras <span className="text-base font-semibold text-amber-300">(Potinho 30g)</span>
-                  </h3>
-                  <p className="mt-1 text-xs text-pink-100/75 sm:text-sm">
-                    Adicione potinhos extras para turbinar seu churro ou bandeja.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {RECHEIOS_EXTRAS.map((item) => {
-                  const isAdded = recentlyAddedId === item.id;
-                  return (
-                    <div
-                      key={item.id}
-                      className="flex flex-col justify-between gap-3 rounded-2xl border border-pink-200/12 bg-white/5 p-4 transition-colors hover:bg-white/10"
-                    >
-                      <div>
-                        <h4 className="text-sm font-bold text-white">{item.name.replace(' (Potinho 30g)', '')}</h4>
-                        <p className="mt-1 text-xs text-pink-100/75">{item.description}</p>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 pt-1">
-                        <span className="price-badge rounded-lg px-2.5 py-1 text-xs font-extrabold">
-                          {formatBRL(item.price)}
-                        </span>
+                        <div className="min-w-0">
+                          <h4 className="font-display text-sm font-bold text-white sm:text-base">{item.name}</h4>
+                          <p className="mt-0.5 text-xs leading-relaxed text-pink-100/75">
+                            {item.description}
+                          </p>
+                        </div>
                         <button
                           type="button"
                           onClick={() =>
@@ -584,25 +540,67 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                               unitPrice: item.price,
                             })
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-pink-300/35 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-pink-500 hover:border-pink-400 whitespace-nowrap"
+                          className="price-badge inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-transform hover:scale-105 whitespace-nowrap"
                         >
                           {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                          {isAdded ? 'Ok' : 'Adicionar'}
+                          {isAdded ? 'Ok' : formatBRL(item.price)}
                         </button>
-                      </div>
-                    </div>
-                  );
-                })}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className="glass-panel rounded-3xl p-6 lg:col-span-6">
+                <div className="mb-4 flex items-baseline justify-between gap-2 border-b border-pink-200/15 pb-3">
+                  <div>
+                    <h3 className="font-display text-2xl font-bold text-white">
+                      🍯 Recheios Extras <span className="text-base font-semibold text-amber-300">(Potinho 30g)</span>
+                    </h3>
+                    <p className="mt-1 text-xs text-pink-100/75 sm:text-sm">
+                      Potinhos individuais para turbinar seu pedido.
+                    </p>
+                  </div>
+                </div>
+
+                <ul className="divide-y divide-pink-200/12">
+                  {RECHEIOS_EXTRAS.map((item) => {
+                    const isAdded = recentlyAddedId === item.id;
+                    return (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-4 py-3 first:pt-1 last:pb-1"
+                      >
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-bold text-white">{item.name.replace(' (Potinho 30g)', '')}</h4>
+                          <p className="mt-0.5 text-xs text-pink-100/75">{item.description}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            triggerAddedFeedback(item.id, {
+                              id: item.id,
+                              name: item.name,
+                              unitPrice: item.price,
+                            })
+                          }
+                          className="price-badge inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-transform hover:scale-105 whitespace-nowrap"
+                        >
+                          {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                          {isAdded ? 'Ok' : formatBRL(item.price)}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* BLOCO 4: Salgados e Pastéis */}
-        {showBlock('salgados') && (
-          <div className="glass-panel-glow rounded-3xl p-6 sm:p-8">
-            <div className="mb-7 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
-              <div className="lg:col-span-7">
+          {/* BLOCO 4: Salgados e Pastéis (Lista Sem Imagem) */}
+          {showBlock('salgados') && (
+            <div className="glass-panel-glow rounded-3xl p-6 sm:p-8">
+              <div className="mb-6 border-b border-pink-200/15 pb-4">
                 <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-amber-300 uppercase">
                   <UtensilsCrossed className="h-4 w-4" aria-hidden="true" />
                   Fritos na Hora
@@ -610,29 +608,26 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                 <h3 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
                   🥟 Salgados &amp; Pastéis Artesanais
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-pink-100/80">
-                  Massa crocante e sequinha preparada na hora, além de porções generosas de coxinha de frango,
-                  coxinha de costela, bolinha de queijo e croquete de pizza.
+                <p className="mt-1 text-xs text-pink-100/80 sm:text-sm">
+                  Pastéis crocantes e porções com coxinha de frango, coxinha de costela, bolinha de queijo e croquete de pizza.
                 </p>
+              </div>
 
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="mb-6">
+                <h4 className="font-display mb-3 text-base font-bold text-amber-300 uppercase tracking-wide">
+                  Porções de Salgados
+                </h4>
+                <ul className="divide-y divide-pink-200/12 rounded-2xl border border-amber-300/25 bg-[#2A0927]/60 px-4">
                   {PORCOES_ITEMS.map((porcao) => {
                     const isAdded = recentlyAddedId === porcao.id;
                     return (
-                      <div
+                      <li
                         key={porcao.id}
-                        className="flex flex-col justify-between rounded-2xl border border-amber-300/30 bg-[#2A0927]/75 p-4"
+                        className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
                       >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <h4 className="font-display text-base font-bold text-white">{porcao.name}</h4>
-                            <span className="price-badge rounded-lg px-2.5 py-1 text-xs font-extrabold whitespace-nowrap">
-                              {formatBRL(porcao.price)}
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-xs leading-relaxed text-pink-100/80">
-                            {porcao.description}
-                          </p>
+                        <div className="min-w-0">
+                          <h5 className="font-display text-base font-bold text-white">{porcao.name}</h5>
+                          <p className="mt-0.5 text-xs text-pink-100/80">{porcao.description}</p>
                         </div>
                         <button
                           type="button"
@@ -643,112 +638,104 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                               unitPrice: porcao.price,
                             })
                           }
-                          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-[#E91E63] whitespace-nowrap"
+                          className="price-badge inline-flex shrink-0 items-center justify-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition-transform hover:scale-105 whitespace-nowrap"
                         >
                           {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                          {isAdded ? 'Adicionado' : 'Adicionar Porção'}
+                          {isAdded ? 'Adicionado' : formatBRL(porcao.price)}
                         </button>
-                      </div>
+                      </li>
                     );
                   })}
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="font-display mb-3 text-base font-bold text-white">
+                  Sabores de Pastéis (9 Opções)
+                </h4>
+                <ul className="divide-y divide-pink-200/12 rounded-2xl border border-pink-200/15 bg-white/5 px-4">
+                  {PASTEIS_ITEMS.map((pastel) => {
+                    const isAdded = recentlyAddedId === pastel.id;
+                    return (
+                      <li
+                        key={pastel.id}
+                        className="flex items-center justify-between gap-3 py-3"
+                      >
+                        <div className="min-w-0">
+                          <h5 className="text-sm font-bold text-white">{pastel.name}</h5>
+                          <p className="mt-0.5 text-xs text-pink-100/75">{pastel.description}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            triggerAddedFeedback(pastel.id, {
+                              id: pastel.id,
+                              name: pastel.name,
+                              unitPrice: pastel.price,
+                            })
+                          }
+                          className="price-badge inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-transform hover:scale-105 whitespace-nowrap"
+                        >
+                          {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                          {isAdded ? 'Ok' : formatBRL(pastel.price)}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {/* BLOCO 5: Bebidas (Lista Sem Imagem) */}
+          {showBlock('bebidas') && (
+            <div className="glass-panel rounded-3xl p-6 sm:p-8">
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-pink-200/15 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <CupSoda className="h-6 w-6 text-pink-400" aria-hidden="true" />
+                  <div>
+                    <h3 className="font-display text-2xl font-bold text-white">🥤 Bebidas Geladas</h3>
+                    <p className="text-xs text-pink-100/75 sm:text-sm">
+                      Para acompanhar seus churros, pastéis e porções.
+                    </p>
+                  </div>
                 </div>
               </div>
 
-              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl border border-pink-200/20 lg:col-span-5">
-                <FoodImageWithFallback
-                  src={ASSETS.pasteisSalgados}
-                  alt="Pastéis dourados e porção de salgados artesanais"
-                  className="h-full w-full"
-                />
-              </div>
-            </div>
-
-            <div className="border-t border-pink-200/15 pt-6">
-              <h4 className="font-display mb-4 text-lg font-bold text-white">
-                Sabores de Pastéis (9 Opções)
-              </h4>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {PASTEIS_ITEMS.map((pastel) => {
-                  const isAdded = recentlyAddedId === pastel.id;
+              <ul className="divide-y divide-pink-200/12">
+                {BEBIDAS_ITEMS.map((bebida) => {
+                  const isAdded = recentlyAddedId === bebida.id;
                   return (
-                    <div
-                      key={pastel.id}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-pink-200/12 bg-white/5 p-3.5 transition-colors hover:bg-white/10"
+                    <li
+                      key={bebida.id}
+                      className="flex items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1"
                     >
                       <div className="min-w-0">
-                        <h5 className="text-sm font-bold text-white truncate">{pastel.name}</h5>
-                        <p className="mt-0.5 text-xs text-pink-100/75 line-clamp-1">{pastel.description}</p>
+                        <h4 className="text-sm font-bold text-white">{bebida.name}</h4>
+                        <p className="mt-0.5 text-xs text-pink-100/75">{bebida.description}</p>
                       </div>
                       <button
                         type="button"
                         onClick={() =>
-                          triggerAddedFeedback(pastel.id, {
-                            id: pastel.id,
-                            name: pastel.name,
-                            unitPrice: pastel.price,
+                          triggerAddedFeedback(bebida.id, {
+                            id: bebida.id,
+                            name: bebida.name,
+                            unitPrice: bebida.price,
                           })
                         }
                         className="price-badge inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-transform hover:scale-105 whitespace-nowrap"
                       >
                         {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                        {isAdded ? 'Ok' : formatBRL(pastel.price)}
+                        {isAdded ? 'Ok' : formatBRL(bebida.price)}
                       </button>
-                    </div>
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             </div>
-          </div>
-        )}
-
-        {/* BLOCO 5: Bebidas */}
-        {showBlock('bebidas') && (
-          <div className="glass-panel rounded-3xl p-6 sm:p-8">
-            <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b border-pink-200/15 pb-3">
-              <div className="flex items-center gap-2.5">
-                <CupSoda className="h-6 w-6 text-pink-400" aria-hidden="true" />
-                <div>
-                  <h3 className="font-display text-2xl font-bold text-white">🥤 Bebidas Geladas</h3>
-                  <p className="text-xs text-pink-100/75 sm:text-sm">
-                    Para acompanhar seus churros, pastéis e porções.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {BEBIDAS_ITEMS.map((bebida) => {
-                const isAdded = recentlyAddedId === bebida.id;
-                return (
-                  <div
-                    key={bebida.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-pink-200/12 bg-white/5 p-4 transition-colors hover:bg-white/10"
-                  >
-                    <div className="min-w-0">
-                      <h4 className="text-sm font-bold text-white">{bebida.name}</h4>
-                      <p className="mt-0.5 text-xs text-pink-100/75">{bebida.description}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        triggerAddedFeedback(bebida.id, {
-                          id: bebida.id,
-                          name: bebida.name,
-                          unitPrice: bebida.price,
-                        })
-                      }
-                      className="price-badge inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-transform hover:scale-105 whitespace-nowrap"
-                    >
-                      {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                      {isAdded ? 'Ok' : formatBRL(bebida.price)}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </section>
   );
 };

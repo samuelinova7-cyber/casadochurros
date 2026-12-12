@@ -167,6 +167,13 @@
   will-change: transform;
 }
 
+.animate-top-ticker {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 26s linear infinite;
+  will-change: transform;
+}
+
 .reviews-marquee-wrapper:hover .animate-reviews-marquee,
 .reviews-marquee-wrapper:focus-within .animate-reviews-marquee {
   animation-play-state: paused;
@@ -184,7 +191,8 @@
   .animate-logo-aura,
   .animate-twinkle,
   .animate-float-heart,
-  .animate-reviews-marquee {
+  .animate-reviews-marquee,
+  .animate-top-ticker {
     animation: none !important;
   }
 }

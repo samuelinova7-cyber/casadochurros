@@ -7,6 +7,7 @@ export interface MenuItem {
   category: 'especiais' | 'gourmet' | 'tradicional' | 'recheios' | 'salgados' | 'bebidas';
   highlightTag?: string;
   image?: string;
+  video?: string;
   flavors?: { name: string; extraPrice: number }[];
 }
 
@@ -84,8 +85,28 @@ export const VIDEOS = {
   googleReview:
     'https://res.cloudinary.com/ojr5viii/video/upload/v1796777641/Avaliar_no_Google_4e8a60bd.mp4',
   locationMap:
-    'https://res.cloudinary.com/ojr5viii/video/upload/v1796777639/Localizando_a_casa_do_churros_35b30809.mp4',
+    'https://res.cloudinary.com/ht6dpijm/video/upload/v1797089232/Animate_in_3D_0687ef20.mp4',
+  cookieVideo:
+    'https://res.cloudinary.com/ht6dpijm/video/upload/v1797088064/n%C3%A3o_mude_nada_no_cookie_e5d99f62.mp4',
 };
+
+export const COOKIE_TONE_ITEM = {
+  id: 'cookie-tone',
+  name: 'Cookie Tone Artesanal',
+  description:
+    'Cookie artesanal macio por dentro, casquinha dourada por fora e recheio cremoso irresistível. Produção exclusiva feita sob encomenda com unidades limitadas!',
+  price: 16.5,
+  badge: 'Feito sob encomenda · Unidades limitadas',
+  whatsappOrderUrl:
+    'https://wa.me/5541984285246?text=Ol%C3%A1!%20Gostaria%20de%20encomendar%20o%20Cookie%20Tone%20(feito%20sob%20encomenda%20-%20unidades%20limitadas)%20da%20Casa%20dos%20Churros!',
+};
+
+export const COOKIE_BANNER_IMAGES = [
+  'https://res.cloudinary.com/ht6dpijm/image/upload/v1797088390/WhatsApp_Image_2026-12-10_at_7.29.28_PM.jpg',
+  'https://res.cloudinary.com/ht6dpijm/image/upload/v1797088390/WhatsApp_Image_2026-12-10_at_7.32.36_PM.jpg',
+  'https://res.cloudinary.com/ht6dpijm/image/upload/v1797088390/WhatsApp_Image_2026-12-10_at_7.37.08_PM.jpg',
+  'https://res.cloudinary.com/ht6dpijm/image/upload/v1797088390/WhatsApp_Image_2026-12-10_at_7.41.03_PM.jpg',
+];
 
 export const ESPECIAIS_ITEMS: MenuItem[] = [
   {

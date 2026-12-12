@@ -1,17 +1,32 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FloatingHearts } from './components/FloatingHearts';
 import { NavbarAndFloating } from './components/NavbarAndFloating';
 import { HeroSection, MenuFilterCategory } from './components/HeroSection';
+import { CookieToneSection } from './components/CookieToneSection';
 import { CartAddPayload, MenuSection } from './components/MenuSection';
 import { IfoodSection } from './components/IfoodSection';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { ReviewsAndReelsSection } from './components/ReviewsAndReelsSection';
 import { FaqAndLocationSection } from './components/FaqAndLocationSection';
+import { playGameTap } from './utils/gameSfx';
 
 export default function App() {
-  const [activeCategory, setActiveCategory] = useState<MenuFilterCategory>('especiais');
+  const [activeCategory, setActiveCategory] = useState<MenuFilterCategory | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  useEffect(() => {
+    const handleGlobalClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const interactive = target.closest('button, a, [role="tab"], select');
+      if (interactive) {
+        playGameTap();
+      }
+    };
+    document.addEventListener('click', handleGlobalClick);
+    return () => document.removeEventListener('click', handleGlobalClick);
+  }, []);
 
   const handleAddToCart = (payload: CartAddPayload) => {
     setCartItems((prev) => {
@@ -74,6 +89,8 @@ export default function App() {
 
       <main className="relative z-10">
         <HeroSection onSelectCategory={setActiveCategory} />
+
+        <CookieToneSection onAddToCart={handleAddToCart} />
 
         <MenuSection
           activeCategory={activeCategory}

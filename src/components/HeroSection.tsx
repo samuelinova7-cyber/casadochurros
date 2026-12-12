@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowDown, ExternalLink } from 'lucide-react';
 import { ASSETS, STORE_INFO, VIDEOS } from '../data/menuData';
+import { playGameCoin } from '../utils/gameSfx';
 
 export type MenuFilterCategory =
   | 'all'
@@ -11,7 +12,7 @@ export type MenuFilterCategory =
   | 'bebidas';
 
 interface HeroSectionProps {
-  onSelectCategory: (category: MenuFilterCategory) => void;
+  onSelectCategory: (category: MenuFilterCategory | null) => void;
 }
 
 const QUICK_CATEGORIES: { id: MenuFilterCategory; emoji: string; label: string }[] = [
@@ -28,6 +29,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectCategory }) =>
   const [logoImgError, setLogoImgError] = useState(false);
 
   const handleQuickJump = (cat: MenuFilterCategory) => {
+    playGameCoin();
     onSelectCategory(cat);
     const menuEl = document.getElementById('cardapio-opcoes');
     if (menuEl) {
@@ -123,8 +125,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectCategory }) =>
         {/* Chamada Principal + Plataformas de Delivery */}
         <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="#cardapio"
-            onClick={() => onSelectCategory('especiais')}
+            href="#cardapio-opcoes"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#E91E63] to-[#FF2E7E] px-6 py-3 text-sm font-bold text-white shadow-[0_8px_28px_rgba(233,30,99,0.45)] transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap shrink-0"
           >
             Explorar Cardápio Digital

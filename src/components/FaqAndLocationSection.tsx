@@ -13,6 +13,7 @@ import {
   Map as MapIcon,
 } from 'lucide-react';
 import { ASSETS, FAQ_ITEMS, STORE_INFO, VIDEOS } from '../data/menuData';
+import { playGameToggle } from '../utils/gameSfx';
 
 const HOURS_SCHEDULE = [
   { days: 'Segunda, Terça e Quinta', hours: '11h30 às 23h00', open: true },
@@ -28,7 +29,9 @@ export const FaqAndLocationSection: React.FC = () => {
   const [logoError, setLogoError] = useState(false);
 
   const toggleFaq = (id: string) => {
-    setOpenFaqId((prev) => (prev === id ? '' : id));
+    const opening = openFaqId !== id;
+    playGameToggle(opening);
+    setOpenFaqId(opening ? id : '');
   };
 
   const handleCopyAddress = async () => {
