@@ -16,9 +16,10 @@ import { ASSETS, FAQ_ITEMS, STORE_INFO, VIDEOS } from '../data/menuData';
 import { playGameToggle } from '../utils/gameSfx';
 
 const HOURS_SCHEDULE = [
-  { days: 'Segunda, Terça e Quinta', hours: '11h30 às 23h00', open: true },
-  { days: 'Sábado e Domingo', hours: '11h30 à 00h00', open: true },
-  { days: 'Quarta e Sexta', hours: 'Fechado', open: false },
+  { days: 'Consumo em loja (Seg a Dom)', hours: '12h00 às 22h00', open: true },
+  { days: 'Delivery e retirada (Seg a Qui)', hours: '12h00 às 23h00', open: true },
+  { days: 'Delivery e retirada (Sex, Sáb e Dom)', hours: '12h00 às 00h00', open: true },
+  { days: 'Quartas-feiras', hours: 'Fechado', open: false },
 ];
 
 export const FaqAndLocationSection: React.FC = () => {
@@ -368,12 +369,10 @@ export const FaqAndLocationSection: React.FC = () => {
               99Food
             </a>
             <a
-              href={STORE_INFO.instaDeliveryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#cookie-tone"
               className="hover:text-amber-300 transition-colors"
             >
-              InstaDelivery
+              Cookie Tone
             </a>
             <a
               href={STORE_INFO.instagramUrl}

@@ -4,7 +4,14 @@ export interface MenuItem {
   description: string;
   price: number;
   priceLabel?: string;
-  category: 'especiais' | 'gourmet' | 'tradicional' | 'recheios' | 'salgados' | 'bebidas';
+  category:
+    | 'especiais'
+    | 'gourmet'
+    | 'tradicional'
+    | 'recheios'
+    | 'cookies'
+    | 'porcoes'
+    | 'bebidas';
   highlightTag?: string;
   image?: string;
   video?: string;
@@ -65,12 +72,40 @@ export const STORE_INFO = {
   googleRating: '4,4',
 };
 
+export interface ShowcaseItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  categoryLabel: string;
+  menuCategory: 'especiais' | 'gourmet' | 'tradicional' | 'cookies';
+  image: string;
+  priceText?: string;
+}
+
 export const ASSETS = {
   heroFantasia: '/src/assets/images/hero_churros_fantasia_1796502701300.jpg',
-  bananaNevada: '/src/assets/images/churros_banana_nevada_1796502702023.jpg',
-  copoBandeja: '/src/assets/images/churros_copo_bandeja_1796502702666.jpg',
-  gourmetTradicional: '/src/assets/images/churros_gourmet_tradicional_1796502703578.jpg',
-  pasteisSalgados: '/src/assets/images/pasteis_salgados_porcao_1796502704154.jpg',
+  bananaNevada:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539251/WhatsApp_Image_2026-12-10_at_2.26.28_PM_1.jpg',
+  copoBandeja:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539252/WhatsApp_Image_2026-12-10_at_2.26.28_PM_2.jpg',
+  gourmetTradicional:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539253/WhatsApp_Image_2026-12-10_at_2.34.43_PM_1.jpg',
+  pasteisSalgados:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797088390/WhatsApp_Image_2026-12-10_at_7.41.03_PM.jpg',
+  bandejaCoracao:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539253/WhatsApp_Image_2026-12-10_at_2.34.42_PM.jpg',
+  churrosCoracao:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539254/WhatsApp_Image_2026-12-10_at_2.34.42_PM_1.jpg',
+  brownieChocolate:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539253/WhatsApp_Image_2026-12-10_at_2.26.31_PM.jpg',
+  comboFamiliar:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539252/WhatsApp_Image_2026-12-10_at_2.26.29_PM_3.jpg',
+  cookieKinderBueno:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539251/WhatsApp_Image_2026-12-10_at_2.31.14_PM.jpg',
+  churroTradicionalFoto:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539251/WhatsApp_Image_2026-12-10_at_2.26.29_PM_2.jpg',
+  cookieNormal:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797541191/WhatsApp_Image_2026-12-10_at_2.32.19_PM.jpg',
   logoEmblem:
     'https://res.cloudinary.com/ojr5viii/image/upload/v1796777658/WhatsApp_Image_2026-12-08_at_9.27.29_PM.jpg',
 };
@@ -106,6 +141,149 @@ export const COOKIE_BANNER_IMAGES = [
   'https://res.cloudinary.com/ht6dpijm/image/upload/v1797088390/WhatsApp_Image_2026-12-10_at_7.32.36_PM.jpg',
   'https://res.cloudinary.com/ht6dpijm/image/upload/v1797088390/WhatsApp_Image_2026-12-10_at_7.37.08_PM.jpg',
   'https://res.cloudinary.com/ht6dpijm/image/upload/v1797088390/WhatsApp_Image_2026-12-10_at_7.41.03_PM.jpg',
+];
+
+export const GOURMET_SHOWCASE_IMAGES = [
+  {
+    src: 'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539253/WhatsApp_Image_2026-12-10_at_2.34.43_PM_1.jpg',
+    caption: 'Churro Gourmet com cobertura brilhante e confeitos artesanais',
+  },
+  {
+    src: 'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539252/WhatsApp_Image_2026-12-10_at_2.26.30_PM_1.jpg',
+    caption: 'Recheio cremoso por dentro e adicionais especiais por cima',
+  },
+  {
+    src: 'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539252/WhatsApp_Image_2026-12-10_at_2.34.42_PM_2.jpg',
+    caption: 'Produção fresquinha feita na hora para derreter na boca',
+  },
+];
+
+export const PRODUCT_SHOWCASE_ITEMS: ShowcaseItem[] = [
+  {
+    id: 'show-churros-coracao',
+    title: 'Churros de Coração',
+    subtitle: 'Formato apaixonante, crocante por fora e recheado por dentro',
+    categoryLabel: 'Edição Especial',
+    menuCategory: 'especiais',
+    image: ASSETS.churrosCoracao,
+    priceText: 'Especial da Casa',
+  },
+  {
+    id: 'show-bandeja-coracao',
+    title: 'Bandeja de Coração',
+    subtitle: 'Mini churros para presentear com recheio cremoso e confeitos',
+    categoryLabel: 'Para Presentear',
+    menuCategory: 'especiais',
+    image: ASSETS.bandejaCoracao,
+    priceText: 'R$ 28,00',
+  },
+  {
+    id: 'show-brownie-chocolate',
+    title: 'Brownie de Chocolate',
+    subtitle: 'Casquinha crocante e interior úmido super chocolatudo',
+    categoryLabel: 'Doce Artesanal',
+    menuCategory: 'especiais',
+    image: ASSETS.brownieChocolate,
+    priceText: 'Sob encomenda / Loja',
+  },
+  {
+    id: 'show-combo-familiar',
+    title: 'Churros Combo Familiar',
+    subtitle: 'Kit com 4 churros artesanais quentinhos para dividir',
+    categoryLabel: 'Kit Família',
+    menuCategory: 'especiais',
+    image: ASSETS.comboFamiliar,
+    priceText: 'R$ 35,00',
+  },
+  {
+    id: 'show-churros-copo',
+    title: 'Churros no Copo',
+    subtitle: 'Copo 500ml com mini churros espanhóis, 60g de recheio e confeito',
+    categoryLabel: 'Sucesso de Vendas',
+    menuCategory: 'especiais',
+    image: ASSETS.copoBandeja,
+    priceText: 'R$ 23,00',
+  },
+  {
+    id: 'show-cookie-kinder',
+    title: 'Cookie de Kinder Bueno',
+    subtitle: 'Massa artesanal macia com pedaços e creme estilo Kinder Bueno',
+    categoryLabel: 'Menu de Cookies',
+    menuCategory: 'cookies',
+    image: ASSETS.cookieKinderBueno,
+    priceText: 'Especial Cookies',
+  },
+  {
+    id: 'show-banana-nevada',
+    title: 'Churros de Banana Nevada',
+    subtitle: 'Doce de leite cremoso, chocolate branco e banana maçaricada',
+    categoryLabel: 'Clássico da Casa',
+    menuCategory: 'especiais',
+    image: ASSETS.bananaNevada,
+    priceText: 'R$ 17,50',
+  },
+  {
+    id: 'show-churros-tradicional',
+    title: 'Churros Tradicional',
+    subtitle: 'Açúcar e canela na medida certa com doce de leite ou chocolate',
+    categoryLabel: 'Tradicional',
+    menuCategory: 'tradicional',
+    image: ASSETS.churroTradicionalFoto,
+    priceText: 'R$ 9,50 cada',
+  },
+  {
+    id: 'show-cookie-normal',
+    title: 'Cookie Normal',
+    subtitle: 'Cookie tradicional com gotas de chocolate, dourado por fora e macio',
+    categoryLabel: 'Menu de Cookies',
+    menuCategory: 'cookies',
+    image: ASSETS.cookieNormal,
+    priceText: 'R$ 12,00',
+  },
+];
+
+export const COOKIES_ITEMS: MenuItem[] = [
+  {
+    id: 'cookie-tone-menu',
+    name: 'Cookie Tone Artesanal',
+    description:
+      'Feito sob encomenda · Unidades limitadas. Massa artesanal dourada por fora, macia por dentro e recheio cremoso.',
+    price: 16.5,
+    highlightTag: 'SOB ENCOMENDA · LIMITADO',
+    category: 'cookies',
+    video: VIDEOS.cookieVideo,
+    image: ASSETS.cookieNormal,
+  },
+  {
+    id: 'cookie-kinder-bueno',
+    name: 'Cookie de Kinder Bueno',
+    description:
+      'Cookie artesanal preparado com recheio cremoso de avelã e chocolate ao leite estilo Kinder Bueno.',
+    price: 0,
+    priceLabel: 'Consultar no WhatsApp',
+    highlightTag: 'ESPECIAL',
+    category: 'cookies',
+    image: ASSETS.cookieKinderBueno,
+  },
+  {
+    id: 'cookie-tradicional-choco',
+    name: 'Cookie Normal (Gotas de Chocolate)',
+    description:
+      'Cookie crocante nas bordas e macio no centro, preparado artesanalmente com gotas de chocolate.',
+    price: 12.0,
+    category: 'cookies',
+    image: ASSETS.cookieNormal,
+  },
+  {
+    id: 'cookie-recheado-nutella',
+    name: 'Cookie Recheado com Nutella ou Doce de Leite',
+    description:
+      'Cookie artesanal generosamente recheado à sua escolha (Nutella Original, Doce de Leite ou Chocolate).',
+    price: 15.0,
+    highlightTag: 'RECHEADO',
+    category: 'cookies',
+    image: ASSETS.cookieNormal,
+  },
 ];
 
 export const ESPECIAIS_ITEMS: MenuItem[] = [
@@ -154,7 +332,28 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     price: 28.0,
     highlightTag: 'PRESENTE',
     category: 'especiais',
-    image: ASSETS.copoBandeja,
+    image: ASSETS.bandejaCoracao,
+  },
+  {
+    id: 'churros-de-coracao',
+    name: 'Churros de Coração',
+    description:
+      'Churros artesanais moldados em formato de coração, crocantes e recheados na hora.',
+    price: 0,
+    priceLabel: 'Consultar no WhatsApp',
+    highlightTag: 'ESPECIAL',
+    category: 'especiais',
+    image: ASSETS.churrosCoracao,
+  },
+  {
+    id: 'brownie-chocolate',
+    name: 'Brownie de Chocolate Artesanal',
+    description:
+      'Brownie de chocolate intenso com casquinha craquelada por fora e massa super úmida por dentro.',
+    price: 0,
+    priceLabel: 'Consultar no WhatsApp',
+    category: 'especiais',
+    image: ASSETS.brownieChocolate,
   },
   {
     id: 'combo-familia',
@@ -163,7 +362,7 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
       'Kit especial com 4 churros artesanais quentinhos e crocantes para dividir com a família ou amigos.',
     price: 35.0,
     category: 'especiais',
-    image: ASSETS.gourmetTradicional,
+    image: ASSETS.comboFamiliar,
   },
 ];
 
@@ -203,7 +402,7 @@ export const TRADICIONAL_ITEMS: MenuItem[] = [
     description: 'Recheado por dentro com doce de leite cremoso, sequinho por fora e macio por dentro.',
     price: 9.5,
     category: 'tradicional',
-    image: ASSETS.gourmetTradicional,
+    image: ASSETS.churroTradicionalFoto,
   },
   {
     id: 'churro-tradicional-chocolate',
@@ -211,7 +410,7 @@ export const TRADICIONAL_ITEMS: MenuItem[] = [
     description: 'Massa artesanal passadinha no açúcar e canela com recheio intenso de chocolate.',
     price: 9.5,
     category: 'tradicional',
-    image: ASSETS.gourmetTradicional,
+    image: ASSETS.churroTradicionalFoto,
   },
   {
     id: 'churro-tradicional-misto',
@@ -219,7 +418,7 @@ export const TRADICIONAL_ITEMS: MenuItem[] = [
     description: 'O equilíbrio clássico de doce de leite tradicional com chocolate cremoso por dentro.',
     price: 9.5,
     category: 'tradicional',
-    image: ASSETS.gourmetTradicional,
+    image: ASSETS.churroTradicionalFoto,
   },
 ];
 
@@ -274,84 +473,84 @@ export const PASTEIS_ITEMS: MenuItem[] = [
     name: 'Pastel de Frango',
     description: 'Massa crocante frita na hora com recheio bem temperado de frango desfiado.',
     price: 11.0,
-    category: 'salgados',
+    category: 'porcoes',
   },
   {
     id: 'pastel-queijo',
     name: 'Pastel de Queijo',
     description: 'Clássico pastel sequinho com queijo derretido em abundância.',
     price: 11.5,
-    category: 'salgados',
+    category: 'porcoes',
   },
   {
     id: 'pastel-carne',
     name: 'Pastel de Carne',
     description: 'Carne moída refogada com tempero caseiro envolvida em massa sequinha.',
     price: 11.5,
-    category: 'salgados',
+    category: 'porcoes',
   },
   {
     id: 'pastel-carne-queijo',
     name: 'Pastel de Carne com Queijo',
     description: 'Combinação campeã de carne temperada com queijo derretido.',
     price: 12.0,
-    category: 'salgados',
+    category: 'porcoes',
   },
   {
     id: 'pastel-pizza',
     name: 'Pastel de Pizza',
     description: 'Queijo derretido, presunto, tomate e orégano na massa crocante.',
     price: 12.0,
-    category: 'salgados',
+    category: 'porcoes',
   },
   {
     id: 'pastel-palmito',
     name: 'Pastel de Palmito',
     description: 'Recheio cremoso de palmito selecionado preparado artesanalmente.',
     price: 12.0,
-    category: 'salgados',
+    category: 'porcoes',
   },
   {
     id: 'pastel-frango-queijo',
     name: 'Pastel de Frango com Queijo',
     description: 'Frango desfiado suculento combinado com queijo derretido.',
     price: 12.0,
-    category: 'salgados',
+    category: 'porcoes',
   },
   {
     id: 'pastel-frango-palmito',
     name: 'Pastel de Frango com Palmito',
     description: 'Recheio duplo caprichado de frango desfiado com palmito cremoso.',
     price: 13.0,
-    category: 'salgados',
+    category: 'porcoes',
   },
   {
     id: 'pastel-frango-catupiry',
     name: 'Pastel de Frango com Catupiry',
     description: 'Frango desfiado temperado com requeijão cremoso tipo Catupiry.',
     price: 13.0,
-    category: 'salgados',
+    category: 'porcoes',
   },
 ];
 
 export const PORCOES_ITEMS: MenuItem[] = [
   {
     id: 'porcao-individual',
-    name: 'Porção Individual de Salgados',
+    name: 'Porção Individual',
     description:
       'Mix quentinho com coxinha de frango, coxinha de costela, bolinha de queijo e croquete de pizza.',
     price: 35.0,
-    category: 'salgados',
+    category: 'porcoes',
     image: ASSETS.pasteisSalgados,
   },
   {
     id: 'porcao-familia',
-    name: 'Porção Família de Salgados',
+    name: 'Porção Família',
     description:
       'Porção generosa para compartilhar: coxinha de frango, coxinha de costela, bolinha de queijo e croquete de pizza.',
     price: 55.0,
     highlightTag: 'FAMÍLIA',
-    category: 'salgados',
+    category: 'porcoes',
     image: ASSETS.pasteisSalgados,
   },
 ];
@@ -463,15 +662,15 @@ export const REELS_SHOWCASE: ReelItem[] = [
     caption: 'Mini churros espanhóis crocantes com potinhos de recheio.',
     views: '9,4 mil',
     duration: '0:31',
-    image: ASSETS.copoBandeja,
+    image: ASSETS.bandejaCoracao,
   },
   {
     id: 'reel-4',
-    title: 'Pastéis & Coxinhas Quentinhos',
-    caption: 'Massa sequinha e crocante saindo direto da cozinha artesanal.',
+    title: 'Churros Combo Familiar & Copo',
+    caption: 'Porções caprichadas e churros quentinhos saindo direto da cozinha.',
     views: '11,2 mil',
     duration: '0:22',
-    image: ASSETS.pasteisSalgados,
+    image: ASSETS.comboFamiliar,
   },
 ];
 
@@ -480,25 +679,25 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'faq-horarios',
     question: 'Quais são os dias e horários de funcionamento?',
     answer:
-      'Funcionamos às segundas, terças e quintas das 11h30 às 23h00; e aos sábados e domingos das 11h30 à 00h00. Às quartas e sextas-feiras permanecemos fechados para descanso e preparo da nossa produção artesanal.',
+      'Para consumo em loja: de segunda a domingo das 12h00 às 22h00 (fechado às quartas-feiras). Para delivery e retirada: de segunda a quinta das 12h00 às 23h00, e às sextas, sábados e domingos até às 00h00 (fechado às quartas-feiras).',
   },
   {
     id: 'faq-delivery',
     question: 'Como faço meu pedido para entrega?',
     answer:
-      'Você pode pedir em um clique pelo botão luminoso do iFood no topo da página, escolher também pelo 99Food ou InstaDelivery, ou montar seu pedido aqui mesmo no cardápio digital e enviar direto para nosso WhatsApp (41) 98428-5246.',
+      'Você pode pedir em um clique pelo botão luminoso do iFood no topo da página, escolher pelo 99Food, ou montar seu pedido personalizado (escolhendo recheios, complementos, adicionais, ketchup, maionese e guardanapos) aqui no site e enviar direto para o WhatsApp (41) 98428-5246.',
   },
   {
     id: 'faq-local',
     question: 'Posso consumir no local ou retirar no balcão?',
     answer:
-      'Sim! Nosso espaço na R. Francisco Derosso, 5865 (Alto Boqueirão) é um ambiente acolhedor, liderado por mulheres, amigável ao público LGBTQ+ e pet friendly (amigável a cães). Você pode saborear na hora, retirar no balcão ou encomendar bandejas para presente.',
+      'Sim! Nosso espaço na R. Francisco Derosso, 5865 (Alto Boqueirão) atende para consumo em loja das 12h00 às 22h00 (exceto quartas) e retirada até 23h/00h. Ambiente acolhedor, liderado por mulheres, amigável ao público LGBTQ+ e pet friendly.',
   },
   {
     id: 'faq-opcoes',
     question: 'Quais opções vocês têm além dos churros?',
     answer:
-      'Além dos nossos churros tradicionais, gourmet e espanhóis, preparamos pastéis fritos na hora com 9 sabores diferentes, porções individuais e família de salgados (coxinha de frango, coxinha de costela, bolinha de queijo e croquete de pizza), kits para presente e bebidas bem geladas.',
+      'Além dos nossos churros tradicionais, gourmet e espanhóis, contamos com o menu de cookies (incluindo Cookie Tone sob encomenda), pastéis fritos na hora, porções individual e família, kits para presente e bebidas bem geladas.',
   },
 ];
 

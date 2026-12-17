@@ -10,7 +10,7 @@ interface NavbarAndFloatingProps {
 }
 
 const TICKER_TEXT =
-  'Seg, Ter e Qui 11h30–23h · Sáb e Dom 11h30–00h · R. Francisco Derosso, 5865 – Alto Boqueirão · WhatsApp (41) 98428-5246 · Crocantes por fora, macios por dentro! · Cookie Tone sob encomenda (unidades limitadas)';
+  'Consumo em loja: Seg a Dom 12h–22h (Quartas fechado) · Delivery e Retirada: Seg–Qui 12h–23h, Sex–Dom até 00h (Quartas fechado) · R. Francisco Derosso, 5865 · WhatsApp (41) 98428-5246 · Cookie Tone sob encomenda';
 
 export const NavbarAndFloating: React.FC<NavbarAndFloatingProps> = ({
   cartCount,

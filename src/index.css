@@ -143,6 +143,44 @@
   }
 }
 
+@keyframes showcaseAuraOpacity {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.015);
+  }
+}
+
+@keyframes shineSweep {
+  0% {
+    transform: translate3d(-135%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  55% {
+    transform: translate3d(165%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(165%, 0, 0) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes subtleFloatCard {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
 .animate-ifood-pulse {
   animation: gentlePulseGlow 2.8s ease-in-out infinite;
 }
@@ -158,6 +196,21 @@
 .animate-float-heart {
   animation: floatHeart linear infinite;
   will-change: transform, opacity;
+}
+
+.animate-showcase-aura {
+  animation: showcaseAuraOpacity 3.2s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.animate-shine-sweep {
+  animation: shineSweep 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-float-card {
+  animation: subtleFloatCard 5s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-reviews-marquee {
@@ -191,6 +244,9 @@
   .animate-logo-aura,
   .animate-twinkle,
   .animate-float-heart,
+  .animate-showcase-aura,
+  .animate-shine-sweep,
+  .animate-float-card,
   .animate-reviews-marquee,
   .animate-top-ticker {
     animation: none !important;

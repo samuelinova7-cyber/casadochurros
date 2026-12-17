@@ -3,7 +3,7 @@ import { FloatingHearts } from './components/FloatingHearts';
 import { NavbarAndFloating } from './components/NavbarAndFloating';
 import { HeroSection, MenuFilterCategory } from './components/HeroSection';
 import { CookieToneSection } from './components/CookieToneSection';
-import { CartAddPayload, MenuSection } from './components/MenuSection';
+import { CartAddPayload, MenuSection, OrderExtras } from './components/MenuSection';
 import { IfoodSection } from './components/IfoodSection';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { ReviewsAndReelsSection } from './components/ReviewsAndReelsSection';
@@ -14,6 +14,12 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState<MenuFilterCategory | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [orderExtras, setOrderExtras] = useState<OrderExtras>({
+    ketchup: false,
+    maionese: false,
+    guardanapos: true,
+    notes: '',
+  });
 
   useEffect(() => {
     const handleGlobalClick = (e: MouseEvent) => {
@@ -96,6 +102,8 @@ export default function App() {
           activeCategory={activeCategory}
           onSelectCategory={setActiveCategory}
           onAddToCart={handleAddToCart}
+          orderExtras={orderExtras}
+          onUpdateExtras={setOrderExtras}
         />
 
         <IfoodSection />
@@ -108,6 +116,8 @@ export default function App() {
       <CartDrawer
         isOpen={isCartOpen}
         items={cartItems}
+        orderExtras={orderExtras}
+        onUpdateExtras={setOrderExtras}
         onClose={() => setIsCartOpen(false)}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}

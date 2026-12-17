@@ -1,17 +1,28 @@
-import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, CupSoda, Plus, UtensilsCrossed } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  ChevronDown,
+  CupSoda,
+  MessageCircle,
+  Plus,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react';
 import {
   ASSETS,
   BEBIDAS_ITEMS,
+  COOKIES_ITEMS,
   ESPECIAIS_ITEMS,
   GOURMET_BASE_PRICE,
   GOURMET_FLAVORS,
+  GOURMET_SHOWCASE_IMAGES,
   GOURMET_SIMPLE_TOPPINGS,
   GOURMET_SPECIAL_TOPPINGS,
   MenuItem,
   PASTEIS_ITEMS,
   PORCOES_ITEMS,
   RECHEIOS_EXTRAS,
+  STORE_INFO,
   TRADICIONAL_ITEMS,
   VIDEOS,
   formatBRL,
@@ -20,6 +31,78 @@ import type { MenuFilterCategory } from './HeroSection';
 import { CookieBannerCarousel } from './CookieBannerCarousel';
 import { playGameCoin, playGamePowerUp, playGameToggle } from '../utils/gameSfx';
 
+interface GlowingThumbProps {
+  src?: string;
+  video?: string;
+  alt: string;
+  index?: number;
+  sizeClass?: string;
+  onInspect?: (src: string, title: string) => void;
+}
+
+const GlowingMenuThumb: React.FC<GlowingThumbProps> = ({
+  src,
+  video,
+  alt,
+  index = 0,
+  sizeClass = 'h-20 w-20 sm:h-24 sm:w-24',
+  onInspect,
+}) => {
+  const [imgError, setImgError] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+
+  if (!src && !video) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        if (src && onInspect) {
+          playGameToggle(true);
+          onInspect(src, alt);
+        }
+      }}
+      style={{ animationDelay: `${(index % 4) * 0.35}s` }}
+      aria-label={`Ampliar foto de ${alt}`}
+      className={`animate-float-card group relative shrink-0 overflow-hidden rounded-2xl p-[2px] shadow-[0_0_22px_rgba(255,46,126,0.45),0_0_32px_rgba(255,179,0,0.2)] transition-transform duration-200 hover:scale-105 ${sizeClass}`}
+    >
+      <div
+        aria-hidden="true"
+        style={{ animationDelay: `${index * 0.25}s` }}
+        className="animate-showcase-aura pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FF2E7E] via-[#FFB300] to-[#E91E63] blur-[2px]"
+      />
+      <div className="relative h-full w-full overflow-hidden rounded-[14px] bg-[#2A0927]">
+        {video && !videoError ? (
+          <video
+            src={video}
+            autoPlay
+            loop
+            muted
+            playsInline
+            onError={() => setVideoError(true)}
+            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+          />
+        ) : src && !imgError ? (
+          <img
+            src={src}
+            alt={alt}
+            referrerPolicy="no-referrer"
+            onError={() => setImgError(true)}
+            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-[#E91E63]/35 via-[#3B1136] to-[#3E1D12]" />
+        )}
+        <div
+          aria-hidden="true"
+          style={{ animationDelay: `${index * 0.45}s` }}
+          className="animate-shine-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+        />
+      </div>
+    </button>
+  );
+};
+
 export interface CartAddPayload {
   id: string;
   name: string;
@@ -27,10 +110,19 @@ export interface CartAddPayload {
   details?: string;
 }
 
+export interface OrderExtras {
+  ketchup: boolean;
+  maionese: boolean;
+  guardanapos: boolean;
+  notes: string;
+}
+
 interface MenuSectionProps {
   activeCategory: MenuFilterCategory | null;
   onSelectCategory: (category: MenuFilterCategory | null) => void;
   onAddToCart: (item: CartAddPayload) => void;
+  orderExtras: OrderExtras;
+  onUpdateExtras: (updater: (prev: OrderExtras) => OrderExtras) => void;
 }
 
 const SECTION_BUTTONS: {
@@ -40,9 +132,10 @@ const SECTION_BUTTONS: {
   subtitle: string;
 }[] = [
   { id: 'especiais', emoji: '✨', label: 'Destaques & Especiais', subtitle: 'Banana Nevada, Copo & Bandejas' },
-  { id: 'gourmet', emoji: '🍫', label: 'Churro Gourmet', subtitle: 'Monte com Nutella, Oreo & Kinder' },
+  { id: 'gourmet', emoji: '🍫', label: 'Churro Gourmet', subtitle: 'Recheios, complementos & adicionais' },
   { id: 'tradicional', emoji: '🥖', label: 'Tradicional & Extras', subtitle: 'Clássicos + Potinhos 30g' },
-  { id: 'salgados', emoji: '🥟', label: 'Salgados & Pastéis', subtitle: '9 sabores + Porções' },
+  { id: 'cookies', emoji: '🍪', label: 'Menu de Cookies', subtitle: 'Cookie Tone & Cookies recheados' },
+  { id: 'porcoes', emoji: '🥟', label: 'Porções & Pastéis', subtitle: 'Porções individual/família & pastéis' },
   { id: 'bebidas', emoji: '🥤', label: 'Bebidas', subtitle: 'Refrigerantes, Sucos & Água' },
   { id: 'all', emoji: '📋', label: 'Ver Tudo', subtitle: 'Abrir todas as listas' },
 ];
@@ -51,15 +144,35 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
   activeCategory,
   onSelectCategory,
   onAddToCart,
+  orderExtras,
+  onUpdateExtras,
 }) => {
   const [menuVideoError, setMenuVideoError] = useState(false);
   const [bandejaFlavor, setBandejaFlavor] = useState('Doce de Leite Tradicional');
+  const [gourmetSlideIndex, setGourmetSlideIndex] = useState(0);
+  const [zoomedPhoto, setZoomedPhoto] = useState<{ src: string; title: string } | null>(null);
 
   // Interactive state for "Monte seu Churro Gourmet"
   const [selectedFlavorId, setSelectedFlavorId] = useState(GOURMET_FLAVORS[0].id);
   const [selectedSimpleId, setSelectedSimpleId] = useState(GOURMET_SIMPLE_TOPPINGS[0].id);
   const [selectedSpecialIds, setSelectedSpecialIds] = useState<string[]>([]);
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setGourmetSlideIndex((prev) => (prev + 1) % GOURMET_SHOWCASE_IMAGES.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!zoomedPhoto) return;
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomedPhoto(null);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [zoomedPhoto]);
 
   const selectedFlavor = useMemo(
     () => GOURMET_FLAVORS.find((f) => f.id === selectedFlavorId) ?? GOURMET_FLAVORS[0],
@@ -123,7 +236,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
       .filter(Boolean);
     const detailsParts = [
       `Recheio: ${selectedFlavor.name}`,
-      `Confeito simples: ${selectedSimple.name}`,
+      `Complemento incluso: ${selectedSimple.name}`,
       ...(specialNames.length > 0 ? [`Adicionais: ${specialNames.join(', ')}`] : []),
     ];
     triggerAddedFeedback(
@@ -176,7 +289,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
               Cardápio Digital Completo
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-pink-100/85 sm:text-base">
-              Aperte qualquer botão de categoria abaixo para abrir a lista completa com descrições e preços, montar seu pedido para o WhatsApp ou pedir pelo iFood.
+              Aperte qualquer botão de categoria abaixo para abrir a lista com descrições e preços, personalizar recheios, complementos, adicionais e sachês (ketchup, maionese e guardanapos) para enviar ao WhatsApp ou pedir pelo iFood.
             </p>
           </div>
         </div>
@@ -205,7 +318,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
         <div
           role="tablist"
           aria-label="Seções do cardápio"
-          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
+          className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
         >
           {SECTION_BUTTONS.map((btn) => {
             const active = activeCategory === btn.id;
@@ -254,7 +367,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
             Cardápio pronto para explorar
           </p>
           <p className="mt-1 text-xs text-pink-100/75 sm:text-sm">
-            Selecione qualquer botão acima para visualizar a lista de sabores e preços.
+            Selecione qualquer botão acima para visualizar a lista de sabores, complementos e preços.
           </p>
         </div>
       ) : (
@@ -278,7 +391,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
               </div>
 
               <ul className="divide-y divide-pink-200/12">
-                {ESPECIAIS_ITEMS.map((item) => {
+                {ESPECIAIS_ITEMS.map((item, idx) => {
                   const hasFlavors = Boolean(item.flavors && item.flavors.length > 0);
                   const selectedFlavorExtra =
                     hasFlavors
@@ -292,78 +405,103 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                       key={item.id}
                       className="flex flex-col justify-between gap-4 py-4 first:pt-1 last:pb-1 sm:flex-row sm:items-center"
                     >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-baseline gap-2">
-                          <h4 className="font-display text-base font-bold text-white sm:text-lg">
-                            {item.name}
-                          </h4>
-                          {item.highlightTag && (
-                            <span className="text-[11px] font-extrabold tracking-wider text-pink-400 uppercase">
-                              · {item.highlightTag}
-                            </span>
+                      <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
+                        <GlowingMenuThumb
+                          src={item.image}
+                          alt={item.name}
+                          index={idx}
+                          onInspect={(src, title) => setZoomedPhoto({ src, title })}
+                        />
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <h4 className="font-display text-base font-bold text-white sm:text-lg">
+                              {item.name}
+                            </h4>
+                            {item.highlightTag && (
+                              <span className="text-[11px] font-extrabold tracking-wider text-pink-400 uppercase">
+                                · {item.highlightTag}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-pink-100/80 sm:text-sm">
+                            {item.description}
+                          </p>
+
+                          {hasFlavors && item.flavors && (
+                            <div className="mt-3 max-w-xs">
+                              <label
+                                htmlFor={`flavor-${item.id}`}
+                                className="mb-1 block text-xs font-semibold text-amber-200"
+                              >
+                                Escolha o recheio (60g):
+                              </label>
+                              <select
+                                id={`flavor-${item.id}`}
+                                value={bandejaFlavor}
+                                onChange={(e) => setBandejaFlavor(e.target.value)}
+                                className="w-full rounded-xl border border-pink-200/25 bg-[#2A0927]/90 px-3 py-2 text-xs font-medium text-white focus:border-pink-400 focus:outline-none"
+                              >
+                                {item.flavors.map((flav) => (
+                                  <option key={flav.name} value={flav.name}>
+                                    {flav.name}
+                                    {flav.extraPrice > 0 ? ` (+${formatBRL(flav.extraPrice)})` : ' (Incluso)'}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
                           )}
                         </div>
-                        <p className="mt-1 text-xs leading-relaxed text-pink-100/80 sm:text-sm">
-                          {item.description}
-                        </p>
-
-                        {hasFlavors && item.flavors && (
-                          <div className="mt-3 max-w-xs">
-                            <label
-                              htmlFor={`flavor-${item.id}`}
-                              className="mb-1 block text-xs font-semibold text-amber-200"
-                            >
-                              Escolha o recheio (60g):
-                            </label>
-                            <select
-                              id={`flavor-${item.id}`}
-                              value={bandejaFlavor}
-                              onChange={(e) => setBandejaFlavor(e.target.value)}
-                              className="w-full rounded-xl border border-pink-200/25 bg-[#2A0927]/90 px-3 py-2 text-xs font-medium text-white focus:border-pink-400 focus:outline-none"
-                            >
-                              {item.flavors.map((flav) => (
-                                <option key={flav.name} value={flav.name}>
-                                  {flav.name}
-                                  {flav.extraPrice > 0 ? ` (+${formatBRL(flav.extraPrice)})` : ' (Incluso)'}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        )}
                       </div>
 
                       <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
-                        <span className="price-badge rounded-xl px-3.5 py-1.5 text-sm font-extrabold whitespace-nowrap">
-                          {hasFlavors && selectedFlavorExtra === 0
-                            ? `A partir de ${formatBRL(displayPrice)}`
-                            : formatBRL(displayPrice)}
-                        </span>
+                        {item.price > 0 ? (
+                          <>
+                            <span className="price-badge rounded-xl px-3.5 py-1.5 text-sm font-extrabold whitespace-nowrap">
+                              {hasFlavors && selectedFlavorExtra === 0
+                                ? `A partir de ${formatBRL(displayPrice)}`
+                                : formatBRL(displayPrice)}
+                            </span>
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            hasFlavors
-                              ? handleAddBandeja(item)
-                              : triggerAddedFeedback(item.id, {
-                                  id: item.id,
-                                  name: item.name,
-                                  unitPrice: item.price,
-                                })
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-pink-300/35 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-gradient-to-r hover:from-[#E91E63] hover:to-[#FF2E7E] hover:border-transparent whitespace-nowrap"
-                        >
-                          {isAdded ? (
-                            <>
-                              <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
-                              Adicionado
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
-                              Adicionar
-                            </>
-                          )}
-                        </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                hasFlavors
+                                  ? handleAddBandeja(item)
+                                  : triggerAddedFeedback(item.id, {
+                                      id: item.id,
+                                      name: item.name,
+                                      unitPrice: item.price,
+                                    })
+                              }
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-pink-300/35 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-gradient-to-r hover:from-[#E91E63] hover:to-[#FF2E7E] hover:border-transparent whitespace-nowrap"
+                            >
+                              {isAdded ? (
+                                <>
+                                  <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                                  Adicionado
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
+                                  Adicionar
+                                </>
+                              )}
+                            </button>
+                          </>
+                        ) : (
+                          <a
+                            href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
+                              `Olá! Gostaria de saber o valor e encomendar: ${item.name}`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2 text-xs font-extrabold text-[#112A1A] shadow-[0_4px_16px_rgba(37,211,102,0.35)] transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            Consultar no WhatsApp
+                          </a>
+                        )}
                       </div>
                     </li>
                   );
@@ -372,32 +510,85 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
             </div>
           )}
 
-          {/* BLOCO 2: Churro Gourmet (Lista & Montagem Sem Imagem) */}
+          {/* BLOCO 2: Churro Gourmet (Bloco compacto com as 3 fotos alternando + detalhes de Recheios e Complementos) */}
           {showBlock('gourmet') && (
             <div className="glass-panel-glow rounded-3xl p-5 sm:p-8">
-              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b border-pink-200/15 pb-4">
-                <div>
-                  <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
-                    MAIS PEDIDO · A partir de {formatBRL(GOURMET_BASE_PRICE)}
-                  </p>
-                  <h3 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
-                    🍫 Churro Gourmet Personalizado
-                  </h3>
-                  <p className="mt-1 text-xs text-pink-100/80 sm:text-sm">
-                    Monte sua combinação escolhendo o sabor do recheio, o confeito incluso e os adicionais.
-                  </p>
+              <div className="mb-6 flex flex-col justify-between gap-5 border-b border-pink-200/15 pb-5 sm:flex-row sm:items-center">
+                <div className="flex items-start gap-4">
+                  {/* Bloco compacto com as 3 imagens de Churros Gourmet alternando com brilho e animação */}
+                  <div className="animate-float-card relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl p-[2px] shadow-[0_0_26px_rgba(255,46,126,0.48),0_0_38px_rgba(255,179,0,0.24)] sm:h-28 sm:w-32">
+                    <div
+                      aria-hidden="true"
+                      className="animate-showcase-aura pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FF2E7E] via-[#FFB300] to-[#E91E63] blur-[2px]"
+                    />
+                    <div className="relative h-full w-full overflow-hidden rounded-[14px] bg-[#2A0927]">
+                      {GOURMET_SHOWCASE_IMAGES.map((slide, idx) => (
+                        <button
+                          key={slide.src}
+                          type="button"
+                          onClick={() => {
+                            playGameToggle(true);
+                            setZoomedPhoto({ src: slide.src, title: 'Churro Gourmet Artesanal' });
+                          }}
+                          aria-label={`Ampliar foto ${idx + 1} do Churro Gourmet`}
+                          className={`absolute inset-0 transition-all duration-700 ${
+                            idx === gourmetSlideIndex
+                              ? 'opacity-100 scale-100 z-10'
+                              : 'opacity-0 scale-105 z-0 pointer-events-none'
+                          }`}
+                        >
+                          <img
+                            src={slide.src}
+                            alt={slide.caption}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover object-center"
+                          />
+                        </button>
+                      ))}
+                      <div
+                        aria-hidden="true"
+                        className="animate-shine-sweep pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                      />
+                      <div className="absolute right-0 bottom-1.5 left-0 z-20 flex justify-center gap-1">
+                        {GOURMET_SHOWCASE_IMAGES.map((_, idx) => (
+                          <span
+                            key={idx}
+                            className={`h-1.5 rounded-full transition-all ${
+                              idx === gourmetSlideIndex ? 'w-4 bg-amber-300' : 'w-1.5 bg-white/55'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold tracking-wider text-amber-300 uppercase">
+                      MAIS PEDIDO · A partir de {formatBRL(GOURMET_BASE_PRICE)}
+                    </p>
+                    <h3 className="font-display mt-1 text-2xl font-extrabold text-white sm:text-3xl">
+                      🍫 Churro Gourmet — Recheios &amp; Complementos
+                    </h3>
+                    <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-pink-100/85 sm:text-sm">
+                      Massa crocante por fora e macia por dentro com <strong className="text-white">recheio interno caprichado + cobertura especial por fora + 1 complemento simples incluso</strong>.
+                    </p>
+                  </div>
                 </div>
-                <span className="price-badge rounded-xl px-4 py-1.5 text-base font-extrabold whitespace-nowrap">
+
+                <span className="price-badge self-start rounded-xl px-4 py-1.5 text-base font-extrabold whitespace-nowrap sm:self-center">
                   {formatBRL(gourmetTotal)}
                 </span>
               </div>
 
               <div className="space-y-6">
-                <div>
-                  <h4 className="text-sm font-bold text-white">
-                    1. Sabores de recheio e cobertura
+                <div className="rounded-2xl border border-pink-200/15 bg-[#2A0927]/55 p-4">
+                  <h4 className="text-sm font-bold text-amber-300">
+                    1. Escolha do Recheio &amp; Cobertura (6 opções)
                   </h4>
-                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  <p className="mt-0.5 text-xs text-pink-100/75">
+                    Doce de Leite Tradicional e Chocolate já inclusos no valor base; sabores especiais com adicional destacado.
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {GOURMET_FLAVORS.map((flavor) => {
                       const active = selectedFlavorId === flavor.id;
                       return (
@@ -421,11 +612,14 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   </div>
                 </div>
 
-                <div>
-                  <h4 className="text-sm font-bold text-white">
-                    2. Confeito Simples <span className="font-normal text-pink-200/75">(Incluso no valor)</span>
+                <div className="rounded-2xl border border-pink-200/15 bg-[#2A0927]/55 p-4">
+                  <h4 className="text-sm font-bold text-amber-300">
+                    2. Complementos Simples (Inclusos)
                   </h4>
-                  <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <p className="mt-0.5 text-xs text-pink-100/75">
+                    Escolha 1 complemento crocante sem custo extra para finalizar seu churro gourmet.
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {GOURMET_SIMPLE_TOPPINGS.map((top) => {
                       const active = selectedSimpleId === top.id;
                       return (
@@ -446,11 +640,14 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   </div>
                 </div>
 
-                <div>
-                  <h4 className="text-sm font-bold text-white">
-                    3. Confeitos Especiais <span className="font-normal text-pink-200/75">(Adicionais opcionais)</span>
+                <div className="rounded-2xl border border-pink-200/15 bg-[#2A0927]/55 p-4">
+                  <h4 className="text-sm font-bold text-amber-300">
+                    3. Complementos &amp; Adicionais Especiais (Opcionais)
                   </h4>
-                  <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <p className="mt-0.5 text-xs text-pink-100/75">
+                    Combine quantos adicionais especiais desejar (Kit Kat, Mini Oreo, Kinder Chocolate, paçoca e mais).
+                  </p>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     {GOURMET_SPECIAL_TOPPINGS.map((spec) => {
                       const active = selectedSpecialIds.includes(spec.id);
                       return (
@@ -474,7 +671,9 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
 
                 <div className="flex flex-col items-stretch justify-between gap-3 border-t border-pink-200/15 pt-4 sm:flex-row sm:items-center">
                   <div>
-                    <p className="text-xs text-pink-100/75">Valor do seu Churro Gourmet</p>
+                    <p className="text-xs text-pink-100/75">
+                      Selecionado: {selectedFlavor.name} · {selectedSimple.name}
+                    </p>
                     <p className="font-display tabular-nums text-2xl font-extrabold text-amber-300">
                       {formatBRL(gourmetTotal)}
                     </p>
@@ -518,18 +717,27 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                 </div>
 
                 <ul className="divide-y divide-pink-200/12">
-                  {TRADICIONAL_ITEMS.map((item) => {
+                  {TRADICIONAL_ITEMS.map((item, idx) => {
                     const isAdded = recentlyAddedId === item.id;
                     return (
                       <li
                         key={item.id}
-                        className="flex items-center justify-between gap-4 py-3.5 first:pt-1 last:pb-1"
+                        className="flex items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1"
                       >
-                        <div className="min-w-0">
-                          <h4 className="font-display text-sm font-bold text-white sm:text-base">{item.name}</h4>
-                          <p className="mt-0.5 text-xs leading-relaxed text-pink-100/75">
-                            {item.description}
-                          </p>
+                        <div className="flex min-w-0 items-center gap-3">
+                          <GlowingMenuThumb
+                            src={item.image}
+                            alt={item.name}
+                            index={idx}
+                            sizeClass="h-16 w-16 sm:h-20 sm:w-20"
+                            onInspect={(src, title) => setZoomedPhoto({ src, title })}
+                          />
+                          <div className="min-w-0">
+                            <h4 className="font-display text-sm font-bold text-white sm:text-base">{item.name}</h4>
+                            <p className="mt-0.5 text-xs leading-relaxed text-pink-100/75">
+                              {item.description}
+                            </p>
+                          </div>
                         </div>
                         <button
                           type="button"
@@ -597,8 +805,92 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
             </div>
           )}
 
-          {/* BLOCO 4: Salgados e Pastéis (Lista Sem Imagem) */}
-          {showBlock('salgados') && (
+          {/* BLOCO 4: Menu de Cookies (Lista Sem Imagem) */}
+          {showBlock('cookies') && (
+            <div className="glass-panel-glow rounded-3xl p-6 sm:p-8">
+              <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3 border-b border-pink-200/15 pb-3">
+                <div>
+                  <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">
+                    🍪 Menu de Cookies Artesanais
+                  </h3>
+                  <p className="mt-1 text-xs text-pink-100/75 sm:text-sm">
+                    Cookies frescos produzidos artesanalmente, incluindo nosso Cookie Tone sob encomenda.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold tracking-wider text-amber-300 uppercase">
+                  Unidades Limitadas
+                </span>
+              </div>
+
+              <ul className="divide-y divide-pink-200/12">
+                {COOKIES_ITEMS.map((cookie, idx) => {
+                  const isAdded = recentlyAddedId === cookie.id;
+                  return (
+                    <li
+                      key={cookie.id}
+                      className="flex flex-col justify-between gap-3 py-4 first:pt-1 last:pb-1 sm:flex-row sm:items-center"
+                    >
+                      <div className="flex min-w-0 items-center gap-3.5">
+                        <GlowingMenuThumb
+                          src={cookie.image}
+                          video={cookie.video}
+                          alt={cookie.name}
+                          index={idx}
+                          onInspect={(src, title) => setZoomedPhoto({ src, title })}
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <h4 className="font-display text-base font-bold text-white sm:text-lg">
+                              {cookie.name}
+                            </h4>
+                            {cookie.highlightTag && (
+                              <span className="text-[11px] font-extrabold tracking-wider text-amber-300 uppercase">
+                                · {cookie.highlightTag}
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-pink-100/80 sm:text-sm">
+                            {cookie.description}
+                          </p>
+                        </div>
+                      </div>
+                      {cookie.price > 0 ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            triggerAddedFeedback(cookie.id, {
+                              id: cookie.id,
+                              name: cookie.name,
+                              unitPrice: cookie.price,
+                            })
+                          }
+                          className="price-badge inline-flex shrink-0 items-center justify-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-extrabold transition-transform hover:scale-105 whitespace-nowrap"
+                        >
+                          {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                          {isAdded ? 'Adicionado' : formatBRL(cookie.price)}
+                        </button>
+                      ) : (
+                        <a
+                          href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
+                            `Olá! Gostaria de saber o valor e pedir: ${cookie.name}`
+                          )}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2 text-xs font-extrabold text-[#112A1A] shadow-[0_4px_16px_rgba(37,211,102,0.35)] transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                          Consultar no WhatsApp
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {/* BLOCO 5: Porções e Pastéis (Categoria corrigida para Porções, Lista Sem Imagem) */}
+          {showBlock('porcoes') && (
             <div className="glass-panel-glow rounded-3xl p-6 sm:p-8">
               <div className="mb-6 border-b border-pink-200/15 pb-4">
                 <div className="flex items-center gap-2 text-xs font-bold tracking-wider text-amber-300 uppercase">
@@ -606,28 +898,37 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   Fritos na Hora
                 </div>
                 <h3 className="font-display mt-1.5 text-2xl font-extrabold text-white sm:text-3xl">
-                  🥟 Salgados &amp; Pastéis Artesanais
+                  🥟 Porções &amp; Pastéis Artesanais
                 </h3>
                 <p className="mt-1 text-xs text-pink-100/80 sm:text-sm">
-                  Pastéis crocantes e porções com coxinha de frango, coxinha de costela, bolinha de queijo e croquete de pizza.
+                  Porções com coxinha de frango, coxinha de costela, bolinha de queijo e croquete de pizza, além de pastéis crocantes em 9 sabores.
                 </p>
               </div>
 
               <div className="mb-6">
                 <h4 className="font-display mb-3 text-base font-bold text-amber-300 uppercase tracking-wide">
-                  Porções de Salgados
+                  Porções
                 </h4>
                 <ul className="divide-y divide-pink-200/12 rounded-2xl border border-amber-300/25 bg-[#2A0927]/60 px-4">
-                  {PORCOES_ITEMS.map((porcao) => {
+                  {PORCOES_ITEMS.map((porcao, idx) => {
                     const isAdded = recentlyAddedId === porcao.id;
                     return (
                       <li
                         key={porcao.id}
                         className="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center"
                       >
-                        <div className="min-w-0">
-                          <h5 className="font-display text-base font-bold text-white">{porcao.name}</h5>
-                          <p className="mt-0.5 text-xs text-pink-100/80">{porcao.description}</p>
+                        <div className="flex min-w-0 items-center gap-3.5">
+                          <GlowingMenuThumb
+                            src={porcao.image}
+                            alt={porcao.name}
+                            index={idx}
+                            sizeClass="h-16 w-16 sm:h-20 sm:w-20"
+                            onInspect={(src, title) => setZoomedPhoto({ src, title })}
+                          />
+                          <div className="min-w-0">
+                            <h5 className="font-display text-base font-bold text-white">{porcao.name}</h5>
+                            <p className="mt-0.5 text-xs text-pink-100/80">{porcao.description}</p>
+                          </div>
                         </div>
                         <button
                           type="button"
@@ -687,7 +988,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
             </div>
           )}
 
-          {/* BLOCO 5: Bebidas (Lista Sem Imagem) */}
+          {/* BLOCO 6: Bebidas (Lista Sem Imagem) */}
           {showBlock('bebidas') && (
             <div className="glass-panel rounded-3xl p-6 sm:p-8">
               <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-pink-200/15 pb-3">
@@ -696,7 +997,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   <div>
                     <h3 className="font-display text-2xl font-bold text-white">🥤 Bebidas Geladas</h3>
                     <p className="text-xs text-pink-100/75 sm:text-sm">
-                      Para acompanhar seus churros, pastéis e porções.
+                      Para acompanhar seus churros, cookies, pastéis e porções.
                     </p>
                   </div>
                 </div>
@@ -734,6 +1035,104 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
               </ul>
             </div>
           )}
+
+          {/* Bloco de Opções Extras & Personalização do Pedido */}
+          <div className="glass-panel rounded-3xl p-5 sm:p-6">
+            <h4 className="font-display text-lg font-bold text-white">
+              Personalização &amp; Opções Extras do Pedido
+            </h4>
+            <p className="mt-1 text-xs text-pink-100/80 sm:text-sm">
+              Marque os acompanhamentos gratuitos e adicione detalhes de recheio, complementos ou adicionais que serão enviados junto no seu WhatsApp.
+            </p>
+
+            <div className="mt-4 flex flex-wrap gap-2.5">
+              {(
+                [
+                  { key: 'ketchup', label: 'Ketchup' },
+                  { key: 'maionese', label: 'Maionese' },
+                  { key: 'guardanapos', label: 'Guardanapos' },
+                ] as const
+              ).map((extra) => {
+                const active = orderExtras[extra.key];
+                return (
+                  <button
+                    key={extra.key}
+                    type="button"
+                    onClick={() => {
+                      playGameToggle(!active);
+                      onUpdateExtras((prev) => ({ ...prev, [extra.key]: !prev[extra.key] }));
+                    }}
+                    className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                      active
+                        ? 'border-amber-300 bg-amber-400/20 text-amber-200'
+                        : 'border-pink-200/20 bg-white/5 text-pink-100/80 hover:bg-white/10'
+                    }`}
+                  >
+                    <Check
+                      className={`h-4 w-4 ${active ? 'opacity-100 text-amber-300' : 'opacity-30'}`}
+                      aria-hidden="true"
+                    />
+                    {extra.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4">
+              <label
+                htmlFor="menu-order-notes"
+                className="mb-1.5 block text-xs font-semibold text-pink-100/85"
+              >
+                Observações de recheios, complementos ou adicionais:
+              </label>
+              <input
+                id="menu-order-notes"
+                type="text"
+                value={orderExtras.notes}
+                onChange={(e) =>
+                  onUpdateExtras((prev) => ({ ...prev, notes: e.target.value }))
+                }
+                placeholder="Ex: Churro sem canela, potinho extra à parte, mais cobertura..."
+                className="w-full rounded-xl border border-pink-200/20 bg-[#2A0927]/75 px-3.5 py-2.5 text-sm text-white placeholder:text-pink-200/45 focus:border-pink-400 focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal leve de ampliação ao tocar em qualquer miniatura do cardápio */}
+      {zoomedPhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoomedPhoto.title}
+          onClick={() => setZoomedPhoto(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="glass-panel-glow relative w-full max-w-md overflow-hidden rounded-3xl p-3"
+          >
+            <button
+              type="button"
+              onClick={() => setZoomedPhoto(null)}
+              aria-label="Fechar foto ampliada"
+              className="absolute top-5 right-5 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-white hover:bg-pink-600 transition-colors"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <div className="aspect-square w-full overflow-hidden rounded-2xl bg-[#2A0927]">
+              <img
+                src={zoomedPhoto.src}
+                alt={zoomedPhoto.title}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <p className="font-display mt-3 pb-1 text-center text-base font-bold text-white">
+              {zoomedPhoto.title}
+            </p>
+          </div>
         </div>
       )}
     </section>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowDown, ExternalLink } from 'lucide-react';
+import { ArrowDown, ExternalLink, MessageCircle } from 'lucide-react';
 import { ASSETS, STORE_INFO, VIDEOS } from '../data/menuData';
 import { playGameCoin } from '../utils/gameSfx';
 
@@ -8,7 +8,8 @@ export type MenuFilterCategory =
   | 'especiais'
   | 'gourmet'
   | 'tradicional'
-  | 'salgados'
+  | 'cookies'
+  | 'porcoes'
   | 'bebidas';
 
 interface HeroSectionProps {
@@ -19,7 +20,8 @@ const QUICK_CATEGORIES: { id: MenuFilterCategory; emoji: string; label: string }
   { id: 'especiais', emoji: '✨', label: 'Especiais da Casa' },
   { id: 'gourmet', emoji: '🍫', label: 'Churros Gourmet' },
   { id: 'tradicional', emoji: '🥖', label: 'Tradicionais' },
-  { id: 'salgados', emoji: '🥟', label: 'Salgados & Pastéis' },
+  { id: 'cookies', emoji: '🍪', label: 'Menu de Cookies' },
+  { id: 'porcoes', emoji: '🥟', label: 'Porções & Pastéis' },
   { id: 'bebidas', emoji: '🥤', label: 'Bebidas' },
 ];
 
@@ -143,13 +145,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onSelectCategory }) =>
           </a>
 
           <a
-            href={STORE_INFO.instaDeliveryUrl}
+            href={STORE_INFO.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="glass-panel inline-flex items-center gap-1.5 rounded-xl px-4 py-3 text-sm font-semibold text-pink-50 transition-all duration-150 hover:-translate-y-0.5 hover:border-pink-400/60 whitespace-nowrap shrink-0"
+            className="glass-panel inline-flex items-center gap-1.5 rounded-xl border-emerald-400/45 px-4 py-3 text-sm font-semibold text-pink-50 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-400/75 whitespace-nowrap shrink-0"
           >
-            InstaDelivery
-            <ExternalLink className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+            Pedir pelo WhatsApp
+            <MessageCircle className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
           </a>
         </div>
 

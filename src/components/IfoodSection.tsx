@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, ShoppingBag } from 'lucide-react';
+import { ExternalLink, MessageCircle, ShoppingBag } from 'lucide-react';
 import { ASSETS, STORE_INFO, VIDEOS } from '../data/menuData';
 
 export const IfoodSection: React.FC = () => {
@@ -39,7 +39,7 @@ export const IfoodSection: React.FC = () => {
               Peça no iFood e receba quentinho em casa
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-pink-100/85 sm:text-base">
-              Embalagem especial para manter nossos churros e pastéis sempre sequinhos e crocantes até a sua porta. Faça seu pedido pelo iFood ou escolha também 99Food e InstaDelivery.
+              Embalagem especial para manter nossos churros, cookies e porções sempre sequinhos e crocantes até a sua porta. Peça pelo iFood, 99Food ou direto no nosso WhatsApp.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -64,13 +64,13 @@ export const IfoodSection: React.FC = () => {
               </a>
 
               <a
-                href={STORE_INFO.instaDeliveryUrl}
+                href={STORE_INFO.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="glass-panel inline-flex items-center gap-1.5 rounded-xl px-4 py-3 text-xs font-bold text-pink-50 hover:border-pink-400/60 whitespace-nowrap sm:text-sm"
+                className="glass-panel inline-flex items-center gap-1.5 rounded-xl border-emerald-400/45 px-4 py-3 text-xs font-bold text-pink-50 hover:border-emerald-400/75 whitespace-nowrap sm:text-sm"
               >
-                InstaDelivery
-                <ExternalLink className="h-3.5 w-3.5 text-pink-300" aria-hidden="true" />
+                WhatsApp
+                <MessageCircle className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
               </a>
             </div>
           </div>
