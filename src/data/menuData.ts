@@ -17,6 +17,8 @@ export interface MenuItem {
   images?: string[];
   video?: string;
   isChurro?: boolean;
+  allowSpecialToppings?: boolean;
+  flavorLabel?: string;
   flavors?: { name: string; extraPrice: number }[];
 }
 
@@ -108,6 +110,8 @@ export const ASSETS = {
     'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539251/WhatsApp_Image_2026-12-10_at_2.26.29_PM_2.jpg',
   cookieNormal:
     'https://res.cloudinary.com/ht6dpijm/image/upload/v1797541191/WhatsApp_Image_2026-12-10_at_2.32.19_PM.jpg',
+  cookieNutella:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797692426/WhatsApp_Image_2026-12-19_at_11.56.14_AM.jpg',
   churrosEspanhois1:
     'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539252/WhatsApp_Image_2026-12-10_at_2.26.30_PM.jpg',
   churrosEspanhois2:
@@ -283,7 +287,7 @@ export const COOKIES_ITEMS: MenuItem[] = [
     highlightTag: 'SOB ENCOMENDA · LIMITADO',
     category: 'cookies',
     video: VIDEOS.cookieVideo,
-    image: ASSETS.cookieNormal,
+    image: ASSETS.cookieNutella,
   },
   {
     id: 'cookietone-bueno',
@@ -327,14 +331,23 @@ export const COOKIES_ITEMS: MenuItem[] = [
   },
   {
     id: 'cookie-recheado-nutella',
-    name: 'Cookie Recheado com Nutella ou Doce de Leite',
+    name: 'Cookie de Nutella (ou Recheado com Doce de Leite)',
     description:
       'Cookie artesanal generosamente recheado à sua escolha (Nutella Original, Doce de Leite ou Chocolate).',
     price: 15.0,
     highlightTag: 'RECHEADO',
     category: 'cookies',
-    image: ASSETS.cookieNormal,
+    image: ASSETS.cookieNutella,
   },
+];
+
+const CHURRO_STANDARD_FILLINGS = [
+  { name: 'Doce de Leite Tradicional', extraPrice: 0 },
+  { name: 'Chocolate', extraPrice: 0 },
+  { name: 'Frutas Vermelhas', extraPrice: 2.0 },
+  { name: 'Goiabada', extraPrice: 2.0 },
+  { name: 'Nutella Original', extraPrice: 3.5 },
+  { name: 'Chocolate Branco + Cookies', extraPrice: 3.5 },
 ];
 
 export const ESPECIAIS_ITEMS: MenuItem[] = [
@@ -353,54 +366,54 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     id: 'churros-no-copo',
     name: 'Churros no Copo (500ml)',
     description:
-      'Mini churros espanhóis super crocantes servidos no copo com 60g de recheio cremoso e confeito à sua escolha.',
+      'Mini churros espanhóis super crocantes servidos no copo com 60g de recheio cremoso e confeito simples ou especial à sua escolha.',
     price: 23.0,
     category: 'especiais',
     image: ASSETS.copoBandeja,
     isChurro: true,
+    flavorLabel: 'Escolha o recheio (60g):',
+    flavors: CHURRO_STANDARD_FILLINGS,
   },
   {
     id: 'bandeja-espanhois',
     name: 'Bandeja de Churros Espanhóis',
     description:
-      '10 unidades de massa fina e crocante acompanhadas de 60g de recheio à escolha (Doce de Leite, Chocolate ou especiais).',
+      '10 unidades de massa fina e crocante acompanhadas de 60g de recheio e confeito simples ou especial à sua escolha.',
     price: 25.0,
     priceLabel: 'A partir de R$ 25,00',
     category: 'especiais',
     image: ASSETS.churrosEspanhois1,
     images: [ASSETS.churrosEspanhois1, ASSETS.churrosEspanhois2],
     isChurro: true,
-    flavors: [
-      { name: 'Doce de Leite Tradicional', extraPrice: 0 },
-      { name: 'Chocolate', extraPrice: 0 },
-      { name: 'Frutas Vermelhas', extraPrice: 2.0 },
-      { name: 'Goiabada', extraPrice: 2.0 },
-      { name: 'Nutella Original', extraPrice: 3.5 },
-      { name: 'Chocolate Branco + Cookies', extraPrice: 3.5 },
-    ],
+    flavorLabel: 'Escolha o recheio (60g):',
+    flavors: CHURRO_STANDARD_FILLINGS,
   },
   {
     id: 'bandeja-coracao',
     name: 'Para Presentear – Bandeja Coração',
     description:
-      'Bandeja em formato de coração com mini churros recheados, 60g de recheio cremoso e 30g de confeito especial.',
+      'Bandeja em formato de coração com mini churros recheados, 60g de recheio cremoso e confeito simples ou especial à sua escolha.',
     price: 28.0,
     highlightTag: 'PRESENTE',
     category: 'especiais',
     image: ASSETS.bandejaCoracao,
     isChurro: true,
+    flavorLabel: 'Escolha o recheio (60g):',
+    flavors: CHURRO_STANDARD_FILLINGS,
   },
   {
     id: 'churros-de-coracao',
     name: 'Churros de Coração',
     description:
-      'Churros artesanais moldados em formato de coração, crocantes e recheados na hora.',
+      'Churros artesanais moldados em formato de coração, crocantes e recheados na hora com confeito simples ou especial à sua escolha.',
     price: 0,
     priceLabel: 'Consultar no WhatsApp',
     highlightTag: 'ESPECIAL',
     category: 'especiais',
     image: ASSETS.churrosCoracao,
     isChurro: true,
+    flavorLabel: 'Escolha o recheio:',
+    flavors: CHURRO_STANDARD_FILLINGS,
   },
   {
     id: 'brownie-chocolate',
@@ -417,11 +430,18 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     id: 'combo-familia',
     name: 'Combo Família (Kit 4 Unidades)',
     description:
-      'Kit especial com 4 churros artesanais quentinhos e crocantes para dividir com a família ou amigos.',
+      'Kit especial com 4 churros artesanais. Recheios disponíveis: Chocolate, Doce de Leite ou Misto. Somente complementos simples (granulado colorido, granulado misto, chocoball ou coco ralado).',
     price: 35.0,
     category: 'especiais',
     image: ASSETS.comboFamiliar,
     isChurro: true,
+    allowSpecialToppings: false,
+    flavorLabel: 'Escolha o recheio do combo:',
+    flavors: [
+      { name: 'Chocolate', extraPrice: 0 },
+      { name: 'Doce de Leite', extraPrice: 0 },
+      { name: 'Misto', extraPrice: 0 },
+    ],
   },
 ];
 
