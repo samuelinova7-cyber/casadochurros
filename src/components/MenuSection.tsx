@@ -103,6 +103,101 @@ const GlowingMenuThumb: React.FC<GlowingThumbProps> = ({
   );
 };
 
+interface ChurroToppingsPanelProps {
+  simpleId: string;
+  onSelectSimple: (id: string) => void;
+  specialIds: string[];
+  onToggleSpecial: (id: string) => void;
+  headingPrefix?: string;
+  compact?: boolean;
+}
+
+const ChurroToppingsPanel: React.FC<ChurroToppingsPanelProps> = ({
+  simpleId,
+  onSelectSimple,
+  specialIds,
+  onToggleSpecial,
+  headingPrefix = 'churro',
+  compact = false,
+}) => {
+  return (
+    <div className={compact ? 'mt-5 space-y-4 border-t border-pink-200/15 pt-5' : 'space-y-6'}>
+      <div className="rounded-2xl border border-pink-200/15 bg-[#2A0927]/55 p-4">
+        <h4 className="text-sm font-bold text-amber-300">
+          Complementos Simples (Inclusos)
+        </h4>
+        <p className="mt-0.5 text-xs text-pink-100/75">
+          Escolha 1 complemento crocante sem custo extra para finalizar seu {headingPrefix}.
+        </p>
+        <div
+          className={`mt-3 grid gap-2 ${
+            compact ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'
+          }`}
+        >
+          {GOURMET_SIMPLE_TOPPINGS.map((top) => {
+            const active = simpleId === top.id;
+            return (
+              <button
+                key={top.id}
+                type="button"
+                onClick={() => {
+                  playGameToggle(true);
+                  onSelectSimple(top.id);
+                }}
+                className={`rounded-xl border px-3 py-2 text-center text-xs font-semibold transition-all ${
+                  active
+                    ? 'border-amber-300 bg-amber-400/20 text-amber-200'
+                    : 'border-pink-200/15 bg-white/5 text-pink-100/80 hover:bg-white/10'
+                }`}
+              >
+                {top.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-pink-200/15 bg-[#2A0927]/55 p-4">
+        <h4 className="text-sm font-bold text-amber-300">
+          Complementos &amp; Adicionais Especiais (Opcionais)
+        </h4>
+        <p className="mt-0.5 text-xs text-pink-100/75">
+          Combine quantos adicionais especiais desejar (Kit Kat, Mini Oreo, Kinder Chocolate, paçoca e mais).
+        </p>
+        <div
+          className={`mt-3 grid gap-2 ${
+            compact ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+          }`}
+        >
+          {GOURMET_SPECIAL_TOPPINGS.map((spec) => {
+            const active = specialIds.includes(spec.id);
+            return (
+              <button
+                key={spec.id}
+                type="button"
+                onClick={() => {
+                  playGameToggle(!active);
+                  onToggleSpecial(spec.id);
+                }}
+                className={`flex items-center justify-between rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition-all ${
+                  active
+                    ? 'border-amber-300 bg-amber-400/20 text-white'
+                    : 'border-pink-200/15 bg-white/5 text-pink-100/80 hover:bg-white/10'
+                }`}
+              >
+                <span className="truncate pr-2">{spec.name}</span>
+                <span className="tabular-nums shrink-0 text-amber-300">
+                  +{formatBRL(spec.extraPrice)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export interface CartAddPayload {
   id: string;
   name: string;
@@ -156,6 +251,13 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
   const [selectedFlavorId, setSelectedFlavorId] = useState(GOURMET_FLAVORS[0].id);
   const [selectedSimpleId, setSelectedSimpleId] = useState(GOURMET_SIMPLE_TOPPINGS[0].id);
   const [selectedSpecialIds, setSelectedSpecialIds] = useState<string[]>([]);
+
+  // Topping selections shared within Especiais & Tradicional churro blocks
+  const [especiaisSimpleId, setEspeciaisSimpleId] = useState(GOURMET_SIMPLE_TOPPINGS[0].id);
+  const [especiaisSpecialIds, setEspeciaisSpecialIds] = useState<string[]>([]);
+  const [tradicionalSimpleId, setTradicionalSimpleId] = useState(GOURMET_SIMPLE_TOPPINGS[0].id);
+  const [tradicionalSpecialIds, setTradicionalSpecialIds] = useState<string[]>([]);
+
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -174,6 +276,20 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
     return () => window.removeEventListener('keydown', handleEsc);
   }, [zoomedPhoto]);
 
+  const calcSpecialsSum = (ids: string[]) =>
+    ids.reduce((sum, id) => {
+      const found = GOURMET_SPECIAL_TOPPINGS.find((t) => t.id === id);
+      return sum + (found ? found.extraPrice : 0);
+    }, 0);
+
+  const getSimpleName = (id: string) =>
+    (GOURMET_SIMPLE_TOPPINGS.find((t) => t.id === id) ?? GOURMET_SIMPLE_TOPPINGS[0]).name;
+
+  const getSpecialNames = (ids: string[]) =>
+    ids
+      .map((id) => GOURMET_SPECIAL_TOPPINGS.find((t) => t.id === id)?.name)
+      .filter((name): name is string => Boolean(name));
+
   const selectedFlavor = useMemo(
     () => GOURMET_FLAVORS.find((f) => f.id === selectedFlavorId) ?? GOURMET_FLAVORS[0],
     [selectedFlavorId]
@@ -186,16 +302,26 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
     [selectedSimpleId]
   );
 
-  const gourmetTotal = useMemo(() => {
-    const specialsSum = selectedSpecialIds.reduce((sum, id) => {
-      const found = GOURMET_SPECIAL_TOPPINGS.find((t) => t.id === id);
-      return sum + (found ? found.extraPrice : 0);
-    }, 0);
-    return GOURMET_BASE_PRICE + selectedFlavor.extraPrice + specialsSum;
-  }, [selectedFlavor, selectedSpecialIds]);
+  const gourmetTotal = useMemo(
+    () => GOURMET_BASE_PRICE + selectedFlavor.extraPrice + calcSpecialsSum(selectedSpecialIds),
+    [selectedFlavor, selectedSpecialIds]
+  );
 
-  const toggleSpecialTopping = (id: string) => {
-    setSelectedSpecialIds((prev) =>
+  const especiaisExtrasTotal = useMemo(
+    () => calcSpecialsSum(especiaisSpecialIds),
+    [especiaisSpecialIds]
+  );
+
+  const tradicionalExtrasTotal = useMemo(
+    () => calcSpecialsSum(tradicionalSpecialIds),
+    [tradicionalSpecialIds]
+  );
+
+  const toggleInList = (
+    setter: React.Dispatch<React.SetStateAction<string[]>>,
+    id: string
+  ) => {
+    setter((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
@@ -219,33 +345,67 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
     onSelectCategory(isClosing ? null : category);
   };
 
+  const buildChurroDetails = (
+    simpleId: string,
+    specialIds: string[],
+    flavorLabel?: string
+  ) => {
+    const specialNames = getSpecialNames(specialIds);
+    const parts = [
+      ...(flavorLabel ? [`Recheio: ${flavorLabel}`] : []),
+      `Complemento incluso: ${getSimpleName(simpleId)}`,
+      ...(specialNames.length > 0 ? [`Adicionais: ${specialNames.join(', ')}`] : []),
+    ];
+    return parts.join(' · ');
+  };
+
   const handleAddBandeja = (item: MenuItem) => {
     const flavorObj = item.flavors?.find((f) => f.name === bandejaFlavor);
-    const total = item.price + (flavorObj?.extraPrice ?? 0);
+    const total = item.price + (flavorObj?.extraPrice ?? 0) + especiaisExtrasTotal;
+    const key = `${item.id}-${bandejaFlavor}-${especiaisSimpleId}-${[...especiaisSpecialIds].sort().join(',')}`;
     triggerAddedFeedback(item.id, {
-      id: `${item.id}-${bandejaFlavor}`,
+      id: key,
       name: item.name,
       unitPrice: total,
-      details: `Recheio: ${bandejaFlavor}`,
+      details: buildChurroDetails(especiaisSimpleId, especiaisSpecialIds, bandejaFlavor),
+    });
+  };
+
+  const handleAddEspecialChurro = (item: MenuItem) => {
+    const total = item.price + especiaisExtrasTotal;
+    const key = `${item.id}-${especiaisSimpleId}-${[...especiaisSpecialIds].sort().join(',')}`;
+    triggerAddedFeedback(item.id, {
+      id: key,
+      name: item.name,
+      unitPrice: total,
+      details: buildChurroDetails(especiaisSimpleId, especiaisSpecialIds),
+    });
+  };
+
+  const handleAddTradicionalChurro = (item: MenuItem) => {
+    const total = item.price + tradicionalExtrasTotal;
+    const key = `${item.id}-${tradicionalSimpleId}-${[...tradicionalSpecialIds].sort().join(',')}`;
+    triggerAddedFeedback(item.id, {
+      id: key,
+      name: item.name,
+      unitPrice: total,
+      details: buildChurroDetails(tradicionalSimpleId, tradicionalSpecialIds),
     });
   };
 
   const handleAddCustomGourmet = () => {
-    const specialNames = selectedSpecialIds
-      .map((id) => GOURMET_SPECIAL_TOPPINGS.find((t) => t.id === id)?.name)
-      .filter(Boolean);
-    const detailsParts = [
-      `Recheio: ${selectedFlavor.name}`,
-      `Complemento incluso: ${selectedSimple.name}`,
-      ...(specialNames.length > 0 ? [`Adicionais: ${specialNames.join(', ')}`] : []),
-    ];
+    const details = buildChurroDetails(
+      selectedSimpleId,
+      selectedSpecialIds,
+      selectedFlavor.name
+    );
     triggerAddedFeedback(
       'custom-gourmet',
       {
-        id: `gourmet-${selectedFlavor.id}-${selectedSimple.id}-${selectedSpecialIds.sort().join(',')}`,
+        id: `gourmet-${selectedFlavor.id}-${selectedSimple.id}-${[...selectedSpecialIds].sort().join(',')}`,
         name: 'Churro Gourmet Personalizado',
         unitPrice: gourmetTotal,
-        details: detailsParts.join(' · '),
+        details,
       },
       true
     );
@@ -393,12 +553,20 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
               <ul className="divide-y divide-pink-200/12">
                 {ESPECIAIS_ITEMS.map((item, idx) => {
                   const hasFlavors = Boolean(item.flavors && item.flavors.length > 0);
+                  const isChurro = item.isChurro !== false;
                   const selectedFlavorExtra =
                     hasFlavors
                       ? item.flavors!.find((f) => f.name === bandejaFlavor)?.extraPrice ?? 0
                       : 0;
-                  const displayPrice = hasFlavors ? item.price + selectedFlavorExtra : item.price;
+                  const displayPrice =
+                    item.price + selectedFlavorExtra + (isChurro ? especiaisExtrasTotal : 0);
                   const isAdded = recentlyAddedId === item.id;
+                  const whatsappText = isChurro
+                    ? `Olá! Gostaria de saber o valor e encomendar: ${item.name} (${buildChurroDetails(
+                        especiaisSimpleId,
+                        especiaisSpecialIds
+                      )})`
+                    : `Olá! Gostaria de saber o valor e encomendar: ${item.name}`;
 
                   return (
                     <li
@@ -427,6 +595,14 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                           <p className="mt-1 text-xs leading-relaxed text-pink-100/80 sm:text-sm">
                             {item.description}
                           </p>
+                          {isChurro && (
+                            <p className="mt-1 text-[11px] font-semibold text-amber-300/90">
+                              Inclui complemento simples: {getSimpleName(especiaisSimpleId)}
+                              {especiaisSpecialIds.length > 0
+                                ? ` · +${especiaisSpecialIds.length} adicional(is) (${formatBRL(especiaisExtrasTotal)})`
+                                : ''}
+                            </p>
+                          )}
 
                           {hasFlavors && item.flavors && (
                             <div className="mt-3 max-w-xs">
@@ -458,7 +634,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                         {item.price > 0 ? (
                           <>
                             <span className="price-badge rounded-xl px-3.5 py-1.5 text-sm font-extrabold whitespace-nowrap">
-                              {hasFlavors && selectedFlavorExtra === 0
+                              {hasFlavors && selectedFlavorExtra === 0 && especiaisExtrasTotal === 0
                                 ? `A partir de ${formatBRL(displayPrice)}`
                                 : formatBRL(displayPrice)}
                             </span>
@@ -468,6 +644,8 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                               onClick={() =>
                                 hasFlavors
                                   ? handleAddBandeja(item)
+                                  : isChurro
+                                  ? handleAddEspecialChurro(item)
                                   : triggerAddedFeedback(item.id, {
                                       id: item.id,
                                       name: item.name,
@@ -491,9 +669,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                           </>
                         ) : (
                           <a
-                            href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
-                              `Olá! Gostaria de saber o valor e encomendar: ${item.name}`
-                            )}`}
+                            href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(whatsappText)}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2 text-xs font-extrabold text-[#112A1A] shadow-[0_4px_16px_rgba(37,211,102,0.35)] transition-transform duration-150 hover:-translate-y-0.5 whitespace-nowrap"
@@ -507,6 +683,20 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   );
                 })}
               </ul>
+
+              {/* Complementos Simples & Adicionais Especiais aplicados aos Churros desta seção */}
+              <div className="mt-6 border-t border-pink-200/15 pt-5">
+                <p className="mb-3 text-xs font-semibold text-pink-100/80 sm:text-sm">
+                  Todos os churros desta seção incluem <strong className="text-amber-300">1 complemento simples grátis</strong> e permitem adicionar <strong className="text-amber-300">complementos especiais</strong> (aplicados automaticamente ao tocar em Adicionar):
+                </p>
+                <ChurroToppingsPanel
+                  simpleId={especiaisSimpleId}
+                  onSelectSimple={setEspeciaisSimpleId}
+                  specialIds={especiaisSpecialIds}
+                  onToggleSpecial={(id) => toggleInList(setEspeciaisSpecialIds, id)}
+                  headingPrefix="churro especial"
+                />
+              </div>
             </div>
           )}
 
@@ -612,62 +802,13 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-pink-200/15 bg-[#2A0927]/55 p-4">
-                  <h4 className="text-sm font-bold text-amber-300">
-                    2. Complementos Simples (Inclusos)
-                  </h4>
-                  <p className="mt-0.5 text-xs text-pink-100/75">
-                    Escolha 1 complemento crocante sem custo extra para finalizar seu churro gourmet.
-                  </p>
-                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {GOURMET_SIMPLE_TOPPINGS.map((top) => {
-                      const active = selectedSimpleId === top.id;
-                      return (
-                        <button
-                          key={top.id}
-                          type="button"
-                          onClick={() => setSelectedSimpleId(top.id)}
-                          className={`rounded-xl border px-3 py-2 text-center text-xs font-semibold transition-all ${
-                            active
-                              ? 'border-amber-300 bg-amber-400/20 text-amber-200'
-                              : 'border-pink-200/15 bg-white/5 text-pink-100/80 hover:bg-white/10'
-                          }`}
-                        >
-                          {top.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-pink-200/15 bg-[#2A0927]/55 p-4">
-                  <h4 className="text-sm font-bold text-amber-300">
-                    3. Complementos &amp; Adicionais Especiais (Opcionais)
-                  </h4>
-                  <p className="mt-0.5 text-xs text-pink-100/75">
-                    Combine quantos adicionais especiais desejar (Kit Kat, Mini Oreo, Kinder Chocolate, paçoca e mais).
-                  </p>
-                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                    {GOURMET_SPECIAL_TOPPINGS.map((spec) => {
-                      const active = selectedSpecialIds.includes(spec.id);
-                      return (
-                        <button
-                          key={spec.id}
-                          type="button"
-                          onClick={() => toggleSpecialTopping(spec.id)}
-                          className={`flex items-center justify-between rounded-xl border px-3.5 py-2 text-left text-xs font-semibold transition-all ${
-                            active
-                              ? 'border-amber-300 bg-amber-400/20 text-white'
-                              : 'border-pink-200/15 bg-white/5 text-pink-100/80 hover:bg-white/10'
-                          }`}
-                        >
-                          <span className="truncate pr-2">{spec.name}</span>
-                          <span className="tabular-nums shrink-0 text-amber-300">+{formatBRL(spec.extraPrice)}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <ChurroToppingsPanel
+                  simpleId={selectedSimpleId}
+                  onSelectSimple={setSelectedSimpleId}
+                  specialIds={selectedSpecialIds}
+                  onToggleSpecial={(id) => toggleInList(setSelectedSpecialIds, id)}
+                  headingPrefix="churro gourmet"
+                />
 
                 <div className="flex flex-col items-stretch justify-between gap-3 border-t border-pink-200/15 pt-4 sm:flex-row sm:items-center">
                   <div>
@@ -719,6 +860,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                 <ul className="divide-y divide-pink-200/12">
                   {TRADICIONAL_ITEMS.map((item, idx) => {
                     const isAdded = recentlyAddedId === item.id;
+                    const displayPrice = item.price + tradicionalExtrasTotal;
                     return (
                       <li
                         key={item.id}
@@ -737,26 +879,35 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                             <p className="mt-0.5 text-xs leading-relaxed text-pink-100/75">
                               {item.description}
                             </p>
+                            <p className="mt-0.5 text-[11px] font-semibold text-amber-300/90">
+                              Inclui: {getSimpleName(tradicionalSimpleId)}
+                              {tradicionalSpecialIds.length > 0
+                                ? ` · +${tradicionalSpecialIds.length} adicional(is)`
+                                : ''}
+                            </p>
                           </div>
                         </div>
                         <button
                           type="button"
-                          onClick={() =>
-                            triggerAddedFeedback(item.id, {
-                              id: item.id,
-                              name: item.name,
-                              unitPrice: item.price,
-                            })
-                          }
+                          onClick={() => handleAddTradicionalChurro(item)}
                           className="price-badge inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-extrabold transition-transform hover:scale-105 whitespace-nowrap"
                         >
                           {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                          {isAdded ? 'Ok' : formatBRL(item.price)}
+                          {isAdded ? 'Ok' : formatBRL(displayPrice)}
                         </button>
                       </li>
                     );
                   })}
                 </ul>
+
+                <ChurroToppingsPanel
+                  simpleId={tradicionalSimpleId}
+                  onSelectSimple={setTradicionalSimpleId}
+                  specialIds={tradicionalSpecialIds}
+                  onToggleSpecial={(id) => toggleInList(setTradicionalSpecialIds, id)}
+                  headingPrefix="churro tradicional"
+                  compact
+                />
               </div>
 
               <div className="glass-panel rounded-3xl p-6 lg:col-span-6">

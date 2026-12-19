@@ -220,6 +220,13 @@
   will-change: transform;
 }
 
+.animate-reels-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+  will-change: transform;
+}
+
 .animate-top-ticker {
   display: flex;
   width: max-content;
@@ -228,7 +235,9 @@
 }
 
 .reviews-marquee-wrapper:hover .animate-reviews-marquee,
-.reviews-marquee-wrapper:focus-within .animate-reviews-marquee {
+.reviews-marquee-wrapper:focus-within .animate-reviews-marquee,
+.reels-marquee-wrapper:hover .animate-reels-marquee,
+.reels-marquee-wrapper:focus-within .animate-reels-marquee {
   animation-play-state: paused;
 }
 
@@ -248,6 +257,7 @@
   .animate-shine-sweep,
   .animate-float-card,
   .animate-reviews-marquee,
+  .animate-reels-marquee,
   .animate-top-ticker {
     animation: none !important;
   }

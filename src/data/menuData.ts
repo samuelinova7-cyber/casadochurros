@@ -15,6 +15,7 @@ export interface MenuItem {
   highlightTag?: string;
   image?: string;
   video?: string;
+  isChurro?: boolean;
   flavors?: { name: string; extraPrice: number }[];
 }
 
@@ -125,15 +126,40 @@ export const VIDEOS = {
     'https://res.cloudinary.com/ht6dpijm/video/upload/v1797088064/n%C3%A3o_mude_nada_no_cookie_e5d99f62.mp4',
 };
 
+export const COOKIE_TONE_FLAVORS = [
+  {
+    id: 'cookietone-nutella',
+    name: 'Nutella',
+    fullName: 'Cookietone — Nutella',
+    price: 30.0,
+    description: 'Recheio generoso de Nutella original em massa artesanal dourada e macia.',
+  },
+  {
+    id: 'cookietone-bueno',
+    name: 'Bueno',
+    fullName: 'Cookietone — Bueno',
+    price: 29.9,
+    description: 'Creme aveludado estilo Kinder Bueno com chocolate e avelã em massa artesanal.',
+  },
+  {
+    id: 'cookietone-doce-de-leite',
+    name: 'Doce de leite',
+    fullName: 'Cookietone — Doce de leite',
+    price: 28.5,
+    description: 'Doce de leite cremoso tradicional envolto em cookie macio e casquinha dourada.',
+  },
+];
+
 export const COOKIE_TONE_ITEM = {
   id: 'cookie-tone',
-  name: 'Cookie Tone Artesanal',
+  name: 'Cookietone Artesanal',
   description:
     'Cookie artesanal macio por dentro, casquinha dourada por fora e recheio cremoso irresistível. Produção exclusiva feita sob encomenda com unidades limitadas!',
-  price: 16.5,
+  price: 28.5,
   badge: 'Feito sob encomenda · Unidades limitadas',
+  flavors: COOKIE_TONE_FLAVORS,
   whatsappOrderUrl:
-    'https://wa.me/5541984285246?text=Ol%C3%A1!%20Gostaria%20de%20encomendar%20o%20Cookie%20Tone%20(feito%20sob%20encomenda%20-%20unidades%20limitadas)%20da%20Casa%20dos%20Churros!',
+    'https://wa.me/5541984285246?text=Ol%C3%A1!%20Gostaria%20de%20encomendar%20o%20Cookietone%20(feito%20sob%20encomenda%20-%20unidades%20limitadas)%20da%20Casa%20dos%20Churros!',
 };
 
 export const COOKIE_BANNER_IMAGES = [
@@ -244,14 +270,34 @@ export const PRODUCT_SHOWCASE_ITEMS: ShowcaseItem[] = [
 
 export const COOKIES_ITEMS: MenuItem[] = [
   {
-    id: 'cookie-tone-menu',
-    name: 'Cookie Tone Artesanal',
+    id: 'cookietone-nutella',
+    name: 'Cookietone — Nutella',
     description:
-      'Feito sob encomenda · Unidades limitadas. Massa artesanal dourada por fora, macia por dentro e recheio cremoso.',
-    price: 16.5,
+      'Feito sob encomenda · Unidades limitadas. Recheio generoso de Nutella original em massa artesanal dourada e macia.',
+    price: 30.0,
     highlightTag: 'SOB ENCOMENDA · LIMITADO',
     category: 'cookies',
     video: VIDEOS.cookieVideo,
+    image: ASSETS.cookieNormal,
+  },
+  {
+    id: 'cookietone-bueno',
+    name: 'Cookietone — Bueno',
+    description:
+      'Feito sob encomenda · Unidades limitadas. Creme aveludado estilo Kinder Bueno com chocolate e avelã.',
+    price: 29.9,
+    highlightTag: 'SOB ENCOMENDA · LIMITADO',
+    category: 'cookies',
+    image: ASSETS.cookieKinderBueno,
+  },
+  {
+    id: 'cookietone-doce-de-leite',
+    name: 'Cookietone — Doce de leite',
+    description:
+      'Feito sob encomenda · Unidades limitadas. Doce de leite cremoso tradicional em massa artesanal.',
+    price: 28.5,
+    highlightTag: 'SOB ENCOMENDA · LIMITADO',
+    category: 'cookies',
     image: ASSETS.cookieNormal,
   },
   {
@@ -296,6 +342,7 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     category: 'especiais',
     highlightTag: 'SUCESSO',
     image: ASSETS.bananaNevada,
+    isChurro: true,
   },
   {
     id: 'churros-no-copo',
@@ -305,6 +352,7 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     price: 23.0,
     category: 'especiais',
     image: ASSETS.copoBandeja,
+    isChurro: true,
   },
   {
     id: 'bandeja-espanhois',
@@ -315,6 +363,7 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     priceLabel: 'A partir de R$ 25,00',
     category: 'especiais',
     image: ASSETS.copoBandeja,
+    isChurro: true,
     flavors: [
       { name: 'Doce de Leite Tradicional', extraPrice: 0 },
       { name: 'Chocolate', extraPrice: 0 },
@@ -333,6 +382,7 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     highlightTag: 'PRESENTE',
     category: 'especiais',
     image: ASSETS.bandejaCoracao,
+    isChurro: true,
   },
   {
     id: 'churros-de-coracao',
@@ -344,6 +394,7 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     highlightTag: 'ESPECIAL',
     category: 'especiais',
     image: ASSETS.churrosCoracao,
+    isChurro: true,
   },
   {
     id: 'brownie-chocolate',
@@ -354,6 +405,7 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     priceLabel: 'Consultar no WhatsApp',
     category: 'especiais',
     image: ASSETS.brownieChocolate,
+    isChurro: false,
   },
   {
     id: 'combo-familia',
@@ -363,6 +415,7 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     price: 35.0,
     category: 'especiais',
     image: ASSETS.comboFamiliar,
+    isChurro: true,
   },
 ];
 
@@ -403,6 +456,7 @@ export const TRADICIONAL_ITEMS: MenuItem[] = [
     price: 9.5,
     category: 'tradicional',
     image: ASSETS.churroTradicionalFoto,
+    isChurro: true,
   },
   {
     id: 'churro-tradicional-chocolate',
@@ -411,6 +465,7 @@ export const TRADICIONAL_ITEMS: MenuItem[] = [
     price: 9.5,
     category: 'tradicional',
     image: ASSETS.churroTradicionalFoto,
+    isChurro: true,
   },
   {
     id: 'churro-tradicional-misto',
@@ -419,6 +474,7 @@ export const TRADICIONAL_ITEMS: MenuItem[] = [
     price: 9.5,
     category: 'tradicional',
     image: ASSETS.churroTradicionalFoto,
+    isChurro: true,
   },
 ];
 

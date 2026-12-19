@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FloatingHearts } from './components/FloatingHearts';
 import { NavbarAndFloating } from './components/NavbarAndFloating';
 import { HeroSection, MenuFilterCategory } from './components/HeroSection';
+import { InstagramReelsSection } from './components/InstagramReelsSection';
 import { CookieToneSection } from './components/CookieToneSection';
 import { CartAddPayload, MenuSection, OrderExtras } from './components/MenuSection';
 import { IfoodSection } from './components/IfoodSection';
@@ -95,6 +96,8 @@ export default function App() {
 
       <main className="relative z-10">
         <HeroSection onSelectCategory={setActiveCategory} />
+
+        <InstagramReelsSection />
 
         <CookieToneSection onAddToCart={handleAddToCart} />
 
