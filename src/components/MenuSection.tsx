@@ -33,6 +33,7 @@ import { playGameCoin, playGamePowerUp, playGameToggle } from '../utils/gameSfx'
 
 interface GlowingThumbProps {
   src?: string;
+  images?: string[];
   video?: string;
   alt: string;
   index?: number;
@@ -42,24 +43,38 @@ interface GlowingThumbProps {
 
 const GlowingMenuThumb: React.FC<GlowingThumbProps> = ({
   src,
+  images,
   video,
   alt,
   index = 0,
   sizeClass = 'h-20 w-20 sm:h-24 sm:w-24',
   onInspect,
 }) => {
-  const [imgError, setImgError] = useState(false);
+  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const [videoError, setVideoError] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
 
-  if (!src && !video) return null;
+  const slideList = images && images.length > 0 ? images : src ? [src] : [];
+  const hasMultiple = slideList.length > 1;
+  const activeSrc = slideList[slideIndex % Math.max(slideList.length, 1)];
+
+  useEffect(() => {
+    if (!hasMultiple) return;
+    const timer = window.setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % slideList.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, [hasMultiple, slideList.length]);
+
+  if (slideList.length === 0 && !video) return null;
 
   return (
     <button
       type="button"
       onClick={() => {
-        if (src && onInspect) {
+        if (activeSrc && onInspect) {
           playGameToggle(true);
-          onInspect(src, alt);
+          onInspect(activeSrc, alt);
         }
       }}
       style={{ animationDelay: `${(index % 4) * 0.35}s` }}
@@ -82,22 +97,55 @@ const GlowingMenuThumb: React.FC<GlowingThumbProps> = ({
             onError={() => setVideoError(true)}
             className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
           />
-        ) : src && !imgError ? (
-          <img
-            src={src}
-            alt={alt}
-            referrerPolicy="no-referrer"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
-          />
+        ) : slideList.length > 0 ? (
+          slideList.map((imgUrl, idx) => {
+            const isCurrent = idx === slideIndex % slideList.length;
+            const failed = imgErrors[imgUrl];
+            return (
+              <div
+                key={imgUrl}
+                className={`absolute inset-0 transition-opacity duration-700 ${
+                  isCurrent ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                }`}
+              >
+                {!failed ? (
+                  <img
+                    src={imgUrl}
+                    alt={hasMultiple ? `${alt} — foto ${idx + 1}` : alt}
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setImgErrors((prev) => ({ ...prev, [imgUrl]: true }))
+                    }
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-gradient-to-br from-[#E91E63]/35 via-[#3B1136] to-[#3E1D12]" />
+                )}
+              </div>
+            );
+          })
         ) : (
           <div className="h-full w-full bg-gradient-to-br from-[#E91E63]/35 via-[#3B1136] to-[#3E1D12]" />
         )}
         <div
           aria-hidden="true"
           style={{ animationDelay: `${index * 0.45}s` }}
-          className="animate-shine-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+          className="animate-shine-sweep pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent"
         />
+        {hasMultiple && (
+          <div className="absolute right-0 bottom-1.5 left-0 z-20 flex justify-center gap-1">
+            {slideList.map((_, idx) => (
+              <span
+                key={idx}
+                className={`h-1.5 rounded-full transition-all ${
+                  idx === slideIndex % slideList.length
+                    ? 'w-3.5 bg-amber-300'
+                    : 'w-1.5 bg-white/55'
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </button>
   );
@@ -576,6 +624,7 @@ export const MenuSection: React.FC<MenuSectionProps> = ({
                       <div className="flex min-w-0 flex-1 items-start gap-3.5 sm:items-center">
                         <GlowingMenuThumb
                           src={item.image}
+                          images={item.images}
                           alt={item.name}
                           index={idx}
                           onInspect={(src, title) => setZoomedPhoto({ src, title })}

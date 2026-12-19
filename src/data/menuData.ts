@@ -14,6 +14,7 @@ export interface MenuItem {
     | 'bebidas';
   highlightTag?: string;
   image?: string;
+  images?: string[];
   video?: string;
   isChurro?: boolean;
   flavors?: { name: string; extraPrice: number }[];
@@ -107,6 +108,10 @@ export const ASSETS = {
     'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539251/WhatsApp_Image_2026-12-10_at_2.26.29_PM_2.jpg',
   cookieNormal:
     'https://res.cloudinary.com/ht6dpijm/image/upload/v1797541191/WhatsApp_Image_2026-12-10_at_2.32.19_PM.jpg',
+  churrosEspanhois1:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539252/WhatsApp_Image_2026-12-10_at_2.26.30_PM.jpg',
+  churrosEspanhois2:
+    'https://res.cloudinary.com/ht6dpijm/image/upload/v1797539253/WhatsApp_Image_2026-12-10_at_2.34.43_PM.jpg',
   logoEmblem:
     'https://res.cloudinary.com/ojr5viii/image/upload/v1796777658/WhatsApp_Image_2026-12-08_at_9.27.29_PM.jpg',
 };
@@ -362,7 +367,8 @@ export const ESPECIAIS_ITEMS: MenuItem[] = [
     price: 25.0,
     priceLabel: 'A partir de R$ 25,00',
     category: 'especiais',
-    image: ASSETS.copoBandeja,
+    image: ASSETS.churrosEspanhois1,
+    images: [ASSETS.churrosEspanhois1, ASSETS.churrosEspanhois2],
     isChurro: true,
     flavors: [
       { name: 'Doce de Leite Tradicional', extraPrice: 0 },
